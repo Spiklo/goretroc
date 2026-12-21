@@ -42,7 +42,7 @@
   async function prepare() {
     set("sdk", "chargement…");
     try {
-      if (!window.Appwrite) await loadScript("https://cdn.jsdelivr.net/npm/appwrite@17.0.0");
+      if (!window.Appwrite) await loadScript("https://cdn.jsdelivr.net/npm/appwrite@30.1.0");
       if (!window.Appwrite) throw new Error("Le fichier CDN s’est chargé mais l’objet global Appwrite est absent.");
       set("sdk", "chargé");
     } catch (error) {
