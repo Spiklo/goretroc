@@ -88,21 +88,51 @@ function openMessages(person="Membre GORETROC",subject="Votre annonce"){
 
 function authModal(message="Accédez à votre espace GORETROC."){
  openModal(`<div class="profile-panel"><span class="eyebrow">ESPACE MEMBRE</span><h2 id="modalTitle">Connexion / inscription</h2><p class="detail-meta">${escapeHTML(message)}</p>
- <form id="authForm"><label class="form-label">Prénom</label><input class="field" name="name" maxlength="80" placeholder="Votre prénom">
- <label class="form-label">Adresse e-mail *</label><input class="field" type="email" name="email" required autocomplete="email" placeholder="vous@exemple.fr">
- <label class="form-label">Mot de passe *</label><input class="field" type="password" name="password" required minlength="8" autocomplete="current-password" placeholder="8 caractères minimum">
+ <form id="authForm" novalidate><div id="authNameWrap"><label class="form-label" for="authName">Prénom *</label><input class="field" id="authName" name="name" maxlength="80" autocomplete="given-name" required placeholder="Votre prénom"></div>
+ <label class="form-label" for="authEmail">Adresse e-mail *</label><input class="field" id="authEmail" type="email" name="email" required autocomplete="email" placeholder="vous@exemple.fr">
+ <label class="form-label" for="authPassword">Mot de passe *</label><input class="field" id="authPassword" type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="8 caractères minimum">
+ <p id="authError" class="detail-meta" role="alert" aria-live="polite"></p>
  <div class="form-actions"><button class="secondary-btn" type="button" id="loginMode">Se connecter</button><button class="primary-btn" type="submit" id="registerMode">Créer mon compte</button></div></form>
  <p class="detail-meta">En créant un compte, vous acceptez que votre adresse e-mail soit utilisée pour l’authentification.</p></div>`);
  let mode="register";
- document.getElementById("loginMode").onclick=()=>{mode="login";document.querySelector('#authForm [name="name"]').parentElement.querySelector("label").textContent="Prénom (inutile pour se connecter)";document.getElementById("registerMode").textContent="Se connecter";};
- document.getElementById("authForm").onsubmit=async e=>{
-  e.preventDefault();const f=new FormData(e.target);const btn=document.getElementById("registerMode");btn.disabled=true;btn.textContent="Veuillez patienter…";
-  try{
-   if(mode==="login") currentUser=await window.GORETROC_BACKEND.login({email:f.get("email"),password:f.get("password")});
-   else currentUser=await window.GORETROC_BACKEND.register({name:f.get("name")||"Membre",email:f.get("email"),password:f.get("password")});
-   closeModal();updateAccountButton();await refreshListings();toast("Bienvenue sur GORETROC.");
-  }catch(err){btn.disabled=false;btn.textContent=mode==="login"?"Se connecter":"Créer mon compte";toast(err.message||"Authentification impossible.");}
+ const form=document.getElementById("authForm");
+ const nameWrap=document.getElementById("authNameWrap");
+ const nameInput=document.getElementById("authName");
+ const passwordInput=document.getElementById("authPassword");
+ const submit=document.getElementById("registerMode");
+ const errorBox=document.getElementById("authError");
+ const setMode=next=>{
+  mode=next;
+  const registering=mode==="register";
+  nameWrap.hidden=!registering;
+  nameInput.required=registering;
+  passwordInput.autocomplete=registering?"new-password":"current-password";
+  submit.textContent=registering?"Créer mon compte":"Se connecter";
+  document.getElementById("loginMode").textContent=registering?"Déjà membre ? Connexion":"Mode inscription";
+  errorBox.textContent="";
  };
+ document.getElementById("loginMode").onclick=()=>setMode(mode==="register"?"login":"register");
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  errorBox.textContent="";
+  if(!window.GORETROC_BACKEND?.ready){errorBox.textContent=window.GORETROC_BACKEND?.error||"Le service de connexion n’est pas disponible.";return;}
+  if(!form.reportValidity())return;
+  const f=new FormData(form);
+  const email=String(f.get("email")||"").trim();
+  const password=String(f.get("password")||"");
+  const name=String(f.get("name")||"").trim();
+  submit.disabled=true;submit.textContent=mode==="login"?"Connexion…":"Création du compte…";
+  try{
+   if(mode==="login") currentUser=await window.GORETROC_BACKEND.login({email,password});
+   else currentUser=await window.GORETROC_BACKEND.register({name,email,password});
+   closeModal();updateAccountButton();await refreshListings();toast("Bienvenue sur GORETROC.");
+  }catch(err){
+   const msg=err&&err.message?err.message:"Authentification impossible.";
+   errorBox.textContent=msg;
+   submit.disabled=false;submit.textContent=mode==="login"?"Se connecter":"Créer mon compte";
+  }
+ };
+ setMode("register");
 }
 function updateAccountButton(){
  const b=document.getElementById("profileBtn");
