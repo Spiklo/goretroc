@@ -44,7 +44,7 @@ export type Annonce = {
   lng: number | null;
 };
 
-const SELECT = 'id, user_id, title, description, category, ad_type, wanted, city, postal_code, lat, lng, status, created_at, gt_profiles(username), gt_ad_photos(url, position)';
+const SELECT = 'id, user_id, title, description, category, ad_type, wanted, city, postal_code, lat, lng, status, created_at, gt_profiles!gt_ads_user_id_fkey(username), gt_ad_photos(url, position)';
 
 type Ligne = {
   id: string; user_id: string; title: string; description: string; category: Categorie; ad_type: TypeAnnonce;
