@@ -1,0 +1,10 @@
+name: GORETROC – version de test (web)
+on:
+  push:
+    branches: ['app-iphone']
+jobs:
+  deploy_web:
+    name: Publier la version de test
+    type: deploy
+    params:
+      prod: true

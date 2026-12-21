@@ -22,7 +22,10 @@
       "icon": "./assets/icon.png"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro",
+      "name": "GORETROC (version de test)"
     },
     "plugins": [
       "expo-router",
