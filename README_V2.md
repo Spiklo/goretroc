@@ -16,3 +16,7 @@ Il s'agit du socle backend et de son plan d'exploitation, pas encore d'une appli
 ## Sécurité
 
 Créer un projet Supabase distinct de celui de l'autre application. Ne jamais placer la clé `service_role` dans le navigateur ou dans un fichier distribué. Les actions d'administration doivent être exécutées avec les droits du rôle correspondant et consignées.
+
+
+## Identité visuelle GORETROC
+L’icône néon validée est intégrée aux formats PWA 192×192 et 512×512. Le nom GORETROC dans l’en-tête bénéficie d’une animation lumineuse CSS (halo et reflet), avec respect du réglage système de réduction des animations. Le fichier source de l’icône est conservé dans `icons/goretroc-icon-master.png`.
