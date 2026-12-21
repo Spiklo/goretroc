@@ -1,9 +1,18 @@
-/* GORETROC — cache sécurisé. Les fichiers HTML et JavaScript sont toujours demandés au serveur. */
-const CACHE_NAME = "goretroc-static-20261221-2";
-const STATIC_ASSETS = ["./styles.css", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/goretroc-icon-master.png"];
+/* GORETROC — service worker PWA. Les pages et scripts sont revalidés auprès du serveur. */
+const CACHE_NAME = "goretroc-pwa-20261221-3";
+const STATIC_ASSETS = [
+  "./styles.css",
+  "./manifest.webmanifest",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/goretroc-icon-master.png"
+];
 self.addEventListener("install", event => {
-  self.skipWaiting();
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(STATIC_ASSETS)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(STATIC_ASSETS);
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -26,7 +35,10 @@ self.addEventListener("fetch", event => {
     return;
   }
   event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-    if (response.ok) { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(request, copy)); }
+    if (response.ok) {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+    }
     return response;
   })));
 });

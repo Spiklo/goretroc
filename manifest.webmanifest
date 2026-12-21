@@ -1,13 +1,23 @@
 {
-  "name": "GORETROC — Petites annonces locales",
+  "id": "./",
+  "name": "GORETROC — Les bonnes choses circulent",
   "short_name": "GORETROC",
-  "description": "Petites annonces locales, troc et services entre voisins.",
+  "description": "Donnez, échangez et partagez des services près de chez vous.",
+  "lang": "fr-FR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#070b09",
   "theme_color": "#070b09",
+  "categories": [
+    "social",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -26,6 +36,32 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Déposer une annonce",
+      "short_name": "Déposer",
+      "description": "Publier une annonce sur GORETROC",
+      "url": "./?action=publish",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Mes favoris",
+      "short_name": "Favoris",
+      "description": "Retrouver mes annonces favorites",
+      "url": "./?view=favorites",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }
