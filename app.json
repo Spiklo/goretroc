@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "GORETROC",
+    "slug": "goretroc",
+    "scheme": "goretroc",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "fr.goretroc.app",
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "GORETROC accède à vos photos uniquement pour illustrer les annonces que vous publiez.",
+        "NSCameraUsageDescription": "GORETROC utilise l'appareil photo uniquement pour photographier l'objet de votre annonce.",
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSLocationWhenInUseUsageDescription": "GORETROC utilise ta position approximative uniquement pour te montrer les annonces proches de toi."
+      }
+    },
+    "android": {
+      "package": "fr.goretroc.app",
+      "icon": "./assets/icon.png"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#D5D9E2"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "GORETROC utilise ta position approximative uniquement pour te montrer les annonces proches de toi."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

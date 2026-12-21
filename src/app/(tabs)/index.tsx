@@ -1,0 +1,190 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router, useFocusEffect } from 'expo-router';
+import { AuroraBackground, GlassButton, GlassCard, GradientButton } from '@/components/Glass';
+import { GrilleAnnonces } from '@/components/AnnonceCard';
+import { Annonce, CATEGORIES, Categorie, distanceKm, maPosition, PAR_PAGE, rechercherAnnonces, TYPES, TypeAnnonce } from '@/data/annonces';
+import { messageErreur } from '@/lib/supabase';
+import { useBlocages } from '@/state/blocages';
+import { colors, radius, space, type } from '@/theme';
+
+const RAYONS = [5, 10, 25, 50];
+
+export default function Accueil() {
+  const { bloques } = useBlocages();
+  const [annonces, setAnnonces] = useState<Annonce[]>([]);
+  const [page, setPage] = useState(0);
+  const [fin, setFin] = useState(false);
+  const [chargement, setChargement] = useState(true);
+  const [suite, setSuite] = useState(false);
+  const [rafraichit, setRafraichit] = useState(false);
+  const [erreur, setErreur] = useState('');
+  const [typeF, setTypeF] = useState<TypeAnnonce | null>(null);
+  const [categorie, setCategorie] = useState<Categorie | null>(null);
+  const [saisie, setSaisie] = useState('');
+  const [recherche, setRecherche] = useState('');
+  const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
+  const [rayon, setRayon] = useState<number | null>(null);
+  const [localise, setLocalise] = useState(false);
+  const demande = useRef(0);
+
+  // la recherche part 0,4 s après la dernière lettre tapée
+  useEffect(() => { const t = setTimeout(() => setRecherche(saisie), 400); return () => clearTimeout(t); }, [saisie]);
+
+  const charger = useCallback(async (p: number) => {
+    const n = ++demande.current;
+    if (p > 0) setSuite(true);
+    try {
+      setErreur('');
+      const res = await rechercherAnnonces({ q: recherche, type: typeF, categorie, position, rayonKm: rayon }, p);
+      if (n !== demande.current) return; // une recherche plus récente est en cours
+      setAnnonces((prev) => (p === 0 ? res : [...prev, ...res]));
+      setPage(p);
+      setFin(res.length < PAR_PAGE);
+    } catch (e) {
+      if (n === demande.current) setErreur(messageErreur(e));
+    } finally {
+      if (n === demande.current) { setChargement(false); setRafraichit(false); setSuite(false); }
+    }
+  }, [recherche, typeF, categorie, position, rayon]);
+
+  useEffect(() => { charger(0); }, [charger]);
+  // retour sur l'onglet (ex. après une publication) : on rafraîchit
+  const premier = useRef(true);
+  useFocusEffect(useCallback(() => { if (premier.current) { premier.current = false; return; } charger(0); }, [charger]));
+
+  async function autourDeMoi(km: number | null) {
+    if (km == null) { setRayon(null); return; }
+    if (!position) {
+      setLocalise(true);
+      try {
+        const p = await maPosition();
+        if (!p) { Alert.alert('Position', 'Autorise la localisation dans Réglages pour chercher autour de toi.'); return; }
+        setPosition(p);
+      } catch { Alert.alert('Position', 'Impossible de trouver ta position pour le moment.'); return; }
+      finally { setLocalise(false); }
+    }
+    setRayon(km);
+  }
+
+  const visibles = annonces.filter((a) => !bloques.includes(a.user_id));
+  const distanceDe = position ? (a: Annonce) => (a.lat != null && a.lng != null ? distanceKm(position, { lat: a.lat, lng: a.lng }) : null) : undefined;
+
+  const puce = (actif: boolean, label: string, onPress: () => void) => (
+    <Pressable key={label} onPress={onPress} accessibilityState={{ selected: actif }}>
+      {actif ? (
+        <LinearGradient colors={colors.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.chip, styles.chipActif]}>
+          <Text style={[styles.chipTexte, { color: colors.onIce, fontWeight: '800' }]}>{label}</Text>
+        </LinearGradient>
+      ) : (
+        <View style={[styles.chip, styles.chipVerre]}><Text style={styles.chipTexte}>{label}</Text></View>
+      )}
+    </Pressable>
+  );
+
+  return (
+    <View style={{ flex: 1 }}>
+      <AuroraBackground />
+      <SafeAreaView edges={['top']} style={{ flex: 1 }}>
+        <ScrollView
+          contentInsetAdjustmentBehavior="automatic"
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); charger(0); }} />}
+        >
+          <View style={styles.marque}>
+            <Image source={require('../../../assets/icon.png')} style={styles.logo} />
+            <Text style={styles.nom}>GORETROC</Text>
+          </View>
+
+          <GlassCard strong style={{ marginBottom: space.xl }}>
+            <Text style={type.caption}>LE LOCAL A DU BON</Text>
+            <Text style={[type.display, { marginTop: 6 }]}>Les bonnes choses{'\n'}circulent ici.</Text>
+            <Text style={[type.body, { marginTop: space.sm, marginBottom: space.lg }]}>
+              Donnez, échangez et partagez des services, tout près de chez vous.
+            </Text>
+            <GradientButton label="Déposer une annonce" onPress={() => router.push('/deposer')} />
+          </GlassCard>
+
+          <View style={styles.recherche}>
+            <Ionicons name="search" size={18} color={colors.textMuted} />
+            <TextInput value={saisie} onChangeText={setSaisie} placeholder="Un vélo, un coup de main, une ville…"
+              placeholderTextColor={colors.textMuted} style={styles.input} returnKeyType="search" clearButtonMode="while-editing"
+              accessibilityLabel="Rechercher une annonce" />
+          </View>
+
+          <View style={styles.filtres}>
+            {puce(typeF === null, 'Tout voir', () => setTypeF(null))}
+            {TYPES.map((t) => puce(typeF === t.cle, t.label, () => setTypeF(t.cle)))}
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.defilant} contentContainerStyle={styles.defilantContenu}>
+            {puce(categorie === null, 'Toutes catégories', () => setCategorie(null))}
+            {CATEGORIES.map((c) => puce(categorie === c, c, () => setCategorie(c)))}
+          </ScrollView>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.defilant, { marginBottom: space.xl }]} contentContainerStyle={styles.defilantContenu}>
+            <View style={styles.autour}>
+              {localise ? <ActivityIndicator size="small" color={colors.accent} /> : <Ionicons name="navigate-outline" size={15} color={colors.textSoft} />}
+              <Text style={styles.autourTexte}>Autour de moi</Text>
+            </View>
+            {puce(rayon === null, 'Partout', () => autourDeMoi(null))}
+            {RAYONS.map((k) => puce(rayon === k, `${k} km`, () => autourDeMoi(k)))}
+          </ScrollView>
+
+          <Text style={type.caption}>{rayon ? `À MOINS DE ${rayon} KM` : 'À DEUX PAS DE VOUS'}</Text>
+          <Text style={[type.title, { marginBottom: space.md }]}>À découvrir</Text>
+
+          {chargement ? (
+            <ActivityIndicator color={colors.accent} style={{ marginTop: space.xl }} />
+          ) : erreur ? (
+            <GlassCard>
+              <Text style={[type.headline, { textAlign: 'center' }]}>Impossible de charger les annonces</Text>
+              <Text style={[type.body, { textAlign: 'center', marginTop: 4 }]}>{erreur}</Text>
+            </GlassCard>
+          ) : visibles.length === 0 ? (
+            <GlassCard>
+              <Text style={[type.headline, { textAlign: 'center' }]}>Aucune annonce trouvée</Text>
+              <Text style={[type.body, { textAlign: 'center', marginTop: 4 }]}>
+                {recherche || typeF || categorie || rayon ? 'Essaie un autre mot, un autre filtre ou un rayon plus grand.' : 'Sois la première personne à publier une annonce.'}
+              </Text>
+            </GlassCard>
+          ) : (
+            <>
+              <GrilleAnnonces annonces={visibles} distanceDe={distanceDe} />
+              {!fin ? (
+                <View style={{ marginTop: space.sm }}>
+                  {suite ? <ActivityIndicator color={colors.accent} /> : <GlassButton label="Voir plus d’annonces" onPress={() => charger(page + 1)} />}
+                </View>
+              ) : null}
+            </>
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { padding: space.xl, paddingBottom: 140 },
+  marque: { flexDirection: 'row', alignItems: 'center', marginBottom: space.xl },
+  logo: { width: 40, height: 40, borderRadius: 11 },
+  nom: { marginLeft: space.sm, fontSize: 20, fontWeight: '800', letterSpacing: 1.5, color: colors.text, flex: 1 },
+  recherche: {
+    flexDirection: 'row', alignItems: 'center', gap: space.sm,
+    backgroundColor: colors.glassStrong, borderColor: colors.glassBorder, borderWidth: 1.5, borderBottomColor: colors.glassEdgeDark,
+    borderRadius: radius.pill, paddingHorizontal: space.lg, height: 50, marginBottom: space.md,
+  },
+  input: { flex: 1, fontSize: 15, color: colors.text },
+  filtres: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.sm },
+  defilant: { marginHorizontal: -space.xl, marginBottom: space.sm },
+  defilantContenu: { gap: space.sm, paddingHorizontal: space.xl, alignItems: 'center' },
+  autour: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 4 },
+  autourTexte: { fontSize: 13, fontWeight: '700', color: colors.textSoft },
+  chip: { borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
+  chipActif: { borderWidth: 1.5, borderColor: '#FFFFFF', borderBottomColor: colors.glassEdgeDark, shadowColor: colors.glassShadow, shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  chipVerre: { backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' },
+  chipTexte: { fontSize: 13, fontWeight: '600', color: colors.textSoft },
+});
