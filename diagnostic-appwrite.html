@@ -7,7 +7,7 @@
   <title>Diagnostic Appwrite — GORETROC</title>
   <style>
     body{font-family:system-ui,-apple-system,sans-serif;background:#f5f7f3;color:#17211d;margin:0;padding:24px}
-    main{max-width:620px;margin:6vh auto;background:white;border:1px solid #dfe5dc;border-radius:20px;padding:24px}
+    main{max-width:680px;margin:6vh auto;background:white;border:1px solid #dfe5dc;border-radius:20px;padding:24px}
     h1{margin-top:0}p{line-height:1.55}.item{padding:14px;border-radius:12px;background:#f2f5ef;margin:10px 0}
     button{border:0;border-radius:12px;background:#17211d;color:white;padding:13px 18px;font-weight:700;font-size:15px}
     code{overflow-wrap:anywhere}.muted{color:#657168;font-size:13px}
@@ -16,40 +16,87 @@
 <body>
 <main>
   <h1>Diagnostic GORETROC</h1>
-  <p>Cette page vérifie la configuration publique et la communication avec Appwrite. Elle ne demande aucun mot de passe ni aucune clé secrète.</p>
-  <div class="item"><strong>Projet :</strong> <code id="project">chargement…</code></div>
-  <div class="item"><strong>Endpoint :</strong> <code id="endpoint">chargement…</code></div>
-  <div class="item"><strong>SDK :</strong> <span id="sdk">en attente</span></div>
+  <p>Cette page vérifie le chargement du SDK, de la configuration et du client Appwrite, puis teste l’API et la lecture des annonces. Elle ne demande aucun mot de passe ni aucune clé secrète.</p>
+  <div class="item"><strong>Projet :</strong> <code id="project">en attente</code></div>
+  <div class="item"><strong>Endpoint :</strong> <code id="endpoint">en attente</code></div>
+  <div class="item"><strong>SDK Appwrite :</strong> <span id="sdk">en attente</span></div>
+  <div class="item"><strong>Configuration :</strong> <span id="config">en attente</span></div>
+  <div class="item"><strong>Client GORETROC :</strong> <span id="client">en attente</span></div>
   <div class="item"><strong>Connexion API :</strong> <span id="api">en attente</span></div>
   <div class="item"><strong>Lecture des annonces :</strong> <span id="rows">en attente</span></div>
-  <button id="run">Lancer le diagnostic</button>
-  <p class="muted">Une réponse « non connecté » est normale si aucun membre n'est connecté. Une erreur de plateforme indique généralement que le domaine de cette page n'a pas encore été ajouté dans Appwrite.</p>
+  <button id="run" type="button">Lancer le diagnostic</button>
+  <p class="muted">Si le SDK ou un fichier local ne se charge pas, cette page indique précisément lequel. Une réponse « aucun utilisateur connecté » est normale avant la connexion d’un membre. Une erreur de plateforme peut indiquer que le domaine GitHub Pages n’a pas été ajouté dans Appwrite &gt; Platforms &gt; Web.</p>
   <p><a href="index.html">Retour à GORETROC</a></p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
-<script src="appwrite.config.js"></script>
-<script src="appwrite-client.js"></script>
 <script>
+(() => {
   const $ = id => document.getElementById(id);
-  $("project").textContent = window.GORETROC_CONFIG?.projectId || "absent";
-  $("endpoint").textContent = window.GORETROC_CONFIG?.endpoint || "absent";
-  $("sdk").textContent = window.GORETROC_BACKEND?.ready ? "chargé" : "non chargé";
-  $("run").addEventListener("click", async () => {
-    $("api").textContent = "test en cours…";
+  const set = (id, value) => { $(id).textContent = value; };
+  const loadScript = src => new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Impossible de charger " + src));
+    document.head.appendChild(script);
+  });
+  async function prepare() {
+    set("sdk", "chargement…");
     try {
+      if (!window.Appwrite) await loadScript("https://cdn.jsdelivr.net/npm/appwrite@17.0.0");
+      if (!window.Appwrite) throw new Error("Le fichier CDN s’est chargé mais l’objet global Appwrite est absent.");
+      set("sdk", "chargé");
+    } catch (error) {
+      set("sdk", "échec : " + error.message);
+      throw error;
+    }
+    try {
+      if (!window.GORETROC_CONFIG) await loadScript("./appwrite.config.js");
+      if (!window.GORETROC_CONFIG) throw new Error("appwrite.config.js ne définit pas GORETROC_CONFIG.");
+      set("config", "chargée");
+      set("project", window.GORETROC_CONFIG.projectId || "absent");
+      set("endpoint", window.GORETROC_CONFIG.endpoint || "absent");
+    } catch (error) {
+      set("config", "échec : " + error.message);
+      throw error;
+    }
+    try {
+      if (!window.GORETROC_BACKEND || !window.GORETROC_BACKEND.ready) {
+        await loadScript("./appwrite-client.js");
+      }
+      if (!window.GORETROC_BACKEND) throw new Error("appwrite-client.js n’a créé aucun objet GORETROC_BACKEND.");
+      if (!window.GORETROC_BACKEND.ready) throw new Error(window.GORETROC_BACKEND.error || "Client non initialisé.");
+      if (typeof window.GORETROC_BACKEND.currentUser !== "function") throw new Error("La fonction currentUser est absente du client.");
+      set("client", "initialisé");
+    } catch (error) {
+      set("client", "échec : " + error.message);
+      throw error;
+    }
+  }
+  async function run() {
+    $("run").disabled = true;
+    set("api", "test en cours…");
+    set("rows", "en attente");
+    try {
+      await prepare();
       const user = await window.GORETROC_BACKEND.currentUser();
-      $("api").textContent = user ? "connecté : " + user.name : "API joignable — aucun utilisateur connecté (normal)";
+      set("api", user ? "API joignable — connecté : " + (user.name || "membre") : "API joignable — aucun utilisateur connecté (normal)");
       try {
         const rows = await window.GORETROC_BACKEND.listPublicListings();
-        $("rows").textContent = rows.length + " annonce(s) lisible(s)";
-      } catch (readError) {
-        $("rows").textContent = "échec de lecture : " + (readError.message || "permissions à vérifier");
+        set("rows", rows.length + " annonce(s) lisible(s)");
+      } catch (error) {
+        set("rows", "échec de lecture : " + (error.message || "permissions ou identifiants à vérifier"));
       }
-    } catch (e) {
-      $("api").textContent = "échec : " + (e.message || "erreur inconnue");
-      $("rows").textContent = "non testé";
+    } catch (error) {
+      set("api", "test impossible avant initialisation : " + error.message);
+      if ($("rows").textContent === "en attente") set("rows", "non testé");
+    } finally {
+      $("run").disabled = false;
     }
-  });
+  }
+  $("run").addEventListener("click", run);
+  // Première vérification automatique pour rendre les erreurs visibles sans clic supplémentaire.
+  run();
+})();
 </script>
 </body>
 </html>

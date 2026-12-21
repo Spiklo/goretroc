@@ -11,3 +11,8 @@ Aucun secret serveur n'est placé dans le navigateur.
 
 ## Non encore validé
 La connexion réelle, les permissions, les publications et l'envoi de photos n'ont pas encore été testés sur le domaine hébergé. La messagerie n'est pas activée. Voir `docs/DEMARRAGE_APPWRITE.md` avant tout test.
+
+
+## Diagnostic corrigé
+
+Ouvrez `diagnostic-appwrite.html`. La page vérifie séparément le SDK Appwrite, la configuration, le client GORETROC, l’API et la lecture des annonces. Elle indique les fichiers ou composants manquants sans provoquer d’erreur JavaScript secondaire.
