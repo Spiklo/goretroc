@@ -123,8 +123,21 @@ function authModal(message="Accédez à votre espace GORETROC."){
   const name=String(f.get("name")||"").trim();
   submit.disabled=true;submit.textContent=mode==="login"?"Connexion…":"Création du compte…";
   try{
-   if(mode==="login") currentUser=await window.GORETROC_BACKEND.login({email,password});
-   else currentUser=await window.GORETROC_BACKEND.register({name,email,password});
+   const backend=window.GORETROC_BACKEND;
+   if(mode==="login") {
+    if(typeof backend.login==="function") currentUser=await backend.login({email,password});
+    else if(backend.account) {
+     await backend.account.createEmailPasswordSession({email,password});
+     currentUser=await backend.account.get();
+    } else throw new Error("Service de connexion incomplet : rechargez l’application.");
+   } else {
+    if(typeof backend.register==="function") currentUser=await backend.register({name,email,password});
+    else if(backend.account && window.Appwrite && window.Appwrite.ID) {
+     await backend.account.create({userId:window.Appwrite.ID.unique(),email,password,name:name||"Membre"});
+     await backend.account.createEmailPasswordSession({email,password});
+     currentUser=await backend.account.get();
+    } else throw new Error("Service d’inscription incomplet : la fonction register et le compte Appwrite sont absents.");
+   }
    closeModal();updateAccountButton();await refreshListings();toast("Bienvenue sur GORETROC.");
   }catch(err){
    const msg=err&&err.message?err.message:"Authentification impossible.";
