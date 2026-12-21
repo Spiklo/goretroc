@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Alert } from 'react-native';
+import { alerte } from '@/lib/alerte';
 import { router } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useSession } from './session';
@@ -23,7 +23,7 @@ export function FavorisProvider({ children }: { children: ReactNode }) {
 
   const basculer = useCallback((id: string) => {
     if (!uid) {
-      Alert.alert('Favoris', 'Connecte-toi pour enregistrer tes annonces préférées.', [
+      alerte('Favoris', 'Connecte-toi pour enregistrer tes annonces préférées.', [
         { text: 'Plus tard', style: 'cancel' },
         { text: 'Me connecter', onPress: () => router.push('/connexion') },
       ]);
@@ -37,7 +37,7 @@ export function FavorisProvider({ children }: { children: ReactNode }) {
     req.then(({ error }) => {
       if (error) {
         setIds((prev) => (deja ? [...prev, id] : prev.filter((x) => x !== id))); // on annule
-        Alert.alert('Favoris', "L'enregistrement a échoué. Vérifie ta connexion.");
+        alerte('Favoris', "L'enregistrement a échoué. Vérifie ta connexion.");
       }
     });
   }, [uid, ids]);

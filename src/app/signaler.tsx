@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { alerte } from '@/lib/alerte';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ecran, EnTete } from '@/components/Ecran';
@@ -28,7 +29,7 @@ export default function Signaler() {
     try {
       await signaler(profil.id, { adId: annonce ?? null, membreId: membre ?? null, motif, details });
       if (aussiBloquer && membre) await bloquer(membre);
-      Alert.alert('Merci', 'Ton signalement a été envoyé. Il sera examiné sous 24 heures.');
+      alerte('Merci', 'Ton signalement a été envoyé. Il sera examiné sous 24 heures.');
       router.back();
     } catch (e) {
       setErreur(messageErreur(e));

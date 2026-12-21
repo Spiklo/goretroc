@@ -114,9 +114,22 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
 const arrondir = (x: number) => Math.round(x * 100) / 100;
 
 export async function maPosition(): Promise<{ lat: number; lng: number } | null> {
+  // Navigateur : on passe directement par la géolocalisation du navigateur (Safari, Chrome…)
+  if (typeof navigator !== 'undefined' && (globalThis as { document?: unknown }).document && navigator.geolocation) {
+    return new Promise((ok) => {
+      navigator.geolocation.getCurrentPosition(
+        (p) => ok({ lat: arrondir(p.coords.latitude), lng: arrondir(p.coords.longitude) }),
+        () => ok(null),
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000 },
+      );
+    });
+  }
+  // App iPhone / Android
   const { status } = await Location.requestForegroundPermissionsAsync();
   if (status !== 'granted') return null;
-  const p = (await Location.getLastKnownPositionAsync()) ?? (await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }));
+  let p = null;
+  try { p = await Location.getLastKnownPositionAsync(); } catch { /* pas de position récente */ }
+  if (!p) p = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
   return p ? { lat: arrondir(p.coords.latitude), lng: arrondir(p.coords.longitude) } : null;
 }
 

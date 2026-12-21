@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { alerte } from '@/lib/alerte';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { GlassCard, GradientButton } from './Glass';
@@ -43,7 +44,7 @@ export function FormulaireAnnonce({
       for (const a of res.assets.slice(0, restantes)) prets.push(await preparerPhoto(a.uri, a.width));
       setNouvelles((p) => [...p, ...prets].slice(0, MAX_PHOTOS - gardees.length));
     } catch (e) {
-      Alert.alert('Photo', 'Impossible de préparer cette photo : ' + messageErreur(e));
+      alerte('Photo', 'Impossible de préparer cette photo : ' + messageErreur(e));
     } finally {
       setPreparation(false);
     }

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Dimensions, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { alerte } from '@/lib/alerte';
+import { ActivityIndicator, Dimensions, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -50,26 +51,26 @@ export default function FicheAnnonce() {
     try {
       const conv = await ouvrirConversation(annonce!.id, profil.id, annonce!.user_id);
       router.push({ pathname: '/conversation/[id]', params: { id: conv } });
-    } catch (e) { Alert.alert('Contact impossible', messageErreur(e)); }
+    } catch (e) { alerte('Contact impossible', messageErreur(e)); }
     finally { setOuverture(false); }
   }
 
   function bloquerAuteur() {
     if (!profil) { router.push('/connexion'); return; }
-    Alert.alert(`Bloquer ${annonce!.auteur} ?`, 'Tu ne verras plus ses annonces ni ses messages.', [
+    alerte(`Bloquer ${annonce!.auteur} ?`, 'Tu ne verras plus ses annonces ni ses messages.', [
       { text: 'Annuler', style: 'cancel' },
       { text: 'Bloquer', style: 'destructive', onPress: async () => {
-        try { await bloquer(annonce!.user_id); router.back(); } catch (e) { Alert.alert('Blocage impossible', messageErreur(e)); }
+        try { await bloquer(annonce!.user_id); router.back(); } catch (e) { alerte('Blocage impossible', messageErreur(e)); }
       } },
     ]);
   }
 
   function retirer() {
-    Alert.alert('Supprimer l’annonce', 'Elle et ses photos seront effacées définitivement.', [
+    alerte('Supprimer l’annonce', 'Elle et ses photos seront effacées définitivement.', [
       { text: 'Annuler', style: 'cancel' },
       { text: 'Supprimer', style: 'destructive', onPress: async () => {
         try { await supprimerAnnonce(annonce!.user_id, annonce!.id); router.back(); }
-        catch (e) { Alert.alert('Suppression impossible', messageErreur(e)); }
+        catch (e) { alerte('Suppression impossible', messageErreur(e)); }
       } },
     ]);
   }

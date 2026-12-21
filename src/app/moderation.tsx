@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { alerte } from '@/lib/alerte';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ecran, EnTete, Prochainement } from '@/components/Ecran';
 import { GlassCard } from '@/components/Glass';
@@ -29,7 +30,7 @@ export default function Moderation() {
 
   const charger = useCallback(async () => {
     const { data, error } = await supabase.rpc('gt_admin_signalements');
-    if (error) { Alert.alert('Modération', messageErreur(error)); setListe([]); return; }
+    if (error) { alerte('Modération', messageErreur(error)); setListe([]); return; }
     setListe((data ?? []) as Signalement[]);
   }, []);
 
@@ -39,7 +40,7 @@ export default function Moderation() {
     setEncours(s.id);
     const { error } = await supabase.rpc('gt_admin_decider', { p_signalement: s.id, p_action: a });
     setEncours(null);
-    if (error) Alert.alert('Action impossible', messageErreur(error));
+    if (error) alerte('Action impossible', messageErreur(error));
     else charger();
   }
 
@@ -70,7 +71,7 @@ export default function Moderation() {
             <View style={styles.actions}>
               {ACTIONS.filter((a) => !a.besoinAnnonce || s.annonce_id).map((a) => (
                 <Pressable key={a.cle} onPress={() => a.danger
-                  ? Alert.alert('Supprimer l’annonce ?', 'Elle sera retirée définitivement de GORETROC.', [{ text: 'Annuler', style: 'cancel' }, { text: 'Supprimer', style: 'destructive', onPress: () => decider(s, a.cle) }])
+                  ? alerte('Supprimer l’annonce ?', 'Elle sera retirée définitivement de GORETROC.', [{ text: 'Annuler', style: 'cancel' }, { text: 'Supprimer', style: 'destructive', onPress: () => decider(s, a.cle) }])
                   : decider(s, a.cle)}
                   style={[styles.action, a.danger && { borderColor: 'rgba(217,63,76,0.4)' }]} accessibilityRole="button">
                   <Text style={[styles.actionTexte, a.danger && { color: colors.danger }]}>{a.label}</Text>

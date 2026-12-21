@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { alerte } from '@/lib/alerte';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -48,19 +49,19 @@ export default function Conversation() {
     if (!texte.trim() || !profil || !id) return;
     setEnvoi(true);
     try { await envoyerMessage(id, profil.id, texte); setTexte(''); await recharger(); }
-    catch (e) { Alert.alert('Envoi impossible', messageErreur(e)); }
+    catch (e) { alerte('Envoi impossible', messageErreur(e)); }
     finally { setEnvoi(false); }
   }
 
   function options() {
     if (!infos) return;
-    Alert.alert(infos.autreNom, undefined, [
+    alerte(infos.autreNom, undefined, [
       { text: 'Signaler ce membre', onPress: () => router.push({ pathname: '/signaler', params: { membre: infos.autreId, conv: infos.id } }) },
-      { text: 'Bloquer ce membre', style: 'destructive', onPress: () => Alert.alert(
+      { text: 'Bloquer ce membre', style: 'destructive', onPress: () => alerte(
         `Bloquer ${infos.autreNom} ?`,
         'Tu ne verras plus ses annonces ni ses messages, et vous ne pourrez plus vous écrire.',
         [{ text: 'Annuler', style: 'cancel' }, { text: 'Bloquer', style: 'destructive', onPress: async () => {
-          try { await bloquer(infos.autreId); router.back(); } catch (e) { Alert.alert('Blocage impossible', messageErreur(e)); }
+          try { await bloquer(infos.autreId); router.back(); } catch (e) { alerte('Blocage impossible', messageErreur(e)); }
         } }],
       ) },
       { text: 'Annuler', style: 'cancel' },
