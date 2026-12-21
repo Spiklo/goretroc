@@ -10,7 +10,7 @@ import { GrilleAnnonces } from '@/components/AnnonceCard';
 import { Annonce, CATEGORIES, Categorie, distanceKm, maPosition, PAR_PAGE, rechercherAnnonces, TYPES, TypeAnnonce } from '@/data/annonces';
 import { messageErreur } from '@/lib/supabase';
 import { useBlocages } from '@/state/blocages';
-import { donStripePossible, ouvrirDon } from '@/lib/dons';
+import { ActionDecouvrir, Decouvrir } from '@/components/Decouvrir';
 import { colors, radius, space, type } from '@/theme';
 
 const RAYONS = [5, 10, 25, 50];
@@ -72,6 +72,14 @@ export default function Accueil() {
     setRayon(km);
   }
 
+  function decouvrir(a: ActionDecouvrir) {
+    if (a === 'autour') autourDeMoi(10);
+    else if (a === 'dons') { setTypeF('Don'); setCategorie(null); }
+    else if (a === 'express') router.push('/express');
+    else if (a === 'redaction') router.push('/aide-redaction');
+    else if (a === 'securite') router.push('/securite');
+  }
+
   const visibles = annonces.filter((a) => !bloques.includes(a.user_id));
   const distanceDe = position ? (a: Annonce) => (a.lat != null && a.lng != null ? distanceKm(position, { lat: a.lat, lng: a.lng }) : null) : undefined;
 
@@ -111,6 +119,8 @@ export default function Accueil() {
             </Text>
             <GradientButton label="Déposer une annonce" onPress={() => router.push('/deposer')} />
           </GlassCard>
+
+          <Decouvrir onAction={decouvrir} />
 
           <View style={styles.recherche}>
             <Ionicons name="search" size={18} color={colors.textMuted} />
@@ -163,12 +173,6 @@ export default function Accueil() {
               ) : null}
             </>
           )}
-          {donStripePossible ? (
-            <Pressable onPress={ouvrirDon} style={styles.don} accessibilityRole="button">
-              <Ionicons name="heart" size={16} color={colors.danger} />
-              <Text style={styles.donTexte}>Soutenir GORETROC par un don</Text>
-            </Pressable>
-          ) : null}
         </ScrollView>
       </SafeAreaView>
     </View>

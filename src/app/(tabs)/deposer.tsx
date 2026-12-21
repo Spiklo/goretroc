@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Ecran, EnTete, Prochainement } from '@/components/Ecran';
 import { GradientButton } from '@/components/Glass';
 import { FormulaireAnnonce, ValeursAnnonce } from '@/components/FormulaireAnnonce';
-import { publierAnnonce } from '@/data/annonces';
+import { publierAnnonce, TypeAnnonce } from '@/data/annonces';
 import { useSession } from '@/state/session';
 
 const VIDE: ValeursAnnonce = { titre: '', description: '', categorie: 'Maison', type: 'Echange', recherche: '', ville: '', codePostal: '' };
@@ -12,6 +12,8 @@ const VIDE: ValeursAnnonce = { titre: '', description: '', categorie: 'Maison', 
 export default function Deposer() {
   const { profil, session, doitRejoindre } = useSession();
   const [cle, setCle] = useState(0); // remet le formulaire à zéro après publication
+  // pré-remplissage depuis « Aide à la rédaction »
+  const p = useLocalSearchParams<{ titre?: string; description?: string; type?: TypeAnnonce }>();
 
   if (!profil) {
     return (
@@ -31,12 +33,17 @@ export default function Deposer() {
       <Ecran>
         <EnTete surtitre="FAITES CIRCULER" titre="Déposer une annonce" />
         <FormulaireAnnonce
-          key={cle}
-          initial={{ ...VIDE, ville: profil.city ?? '' }}
+          key={`${cle}-${p.titre ?? ''}`}
+          initial={{
+            ...VIDE, ville: profil.city ?? '',
+            titre: p.titre ?? '', description: p.description ?? '',
+            type: p.type === 'Don' || p.type === 'Service' ? p.type : 'Echange',
+          }}
           libelle="Publier l’annonce"
           onValider={async (r) => {
             const id = await publierAnnonce(profil.id, { ...r, photos: r.nouvelles });
             setCle((k) => k + 1);
+            router.setParams({ titre: undefined, description: undefined, type: undefined });
             router.push({ pathname: '/annonce/[id]', params: { id } });
           }}
         />
