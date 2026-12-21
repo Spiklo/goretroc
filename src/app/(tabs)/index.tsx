@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { alerte } from '@/lib/alerte';
+import { ActivityIndicator, Image, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -9,6 +10,7 @@ import { GrilleAnnonces } from '@/components/AnnonceCard';
 import { Annonce, CATEGORIES, Categorie, distanceKm, maPosition, PAR_PAGE, rechercherAnnonces, TYPES, TypeAnnonce } from '@/data/annonces';
 import { messageErreur } from '@/lib/supabase';
 import { useBlocages } from '@/state/blocages';
+import { donStripePossible, ouvrirDon } from '@/lib/dons';
 import { colors, radius, space, type } from '@/theme';
 
 const RAYONS = [5, 10, 25, 50];
@@ -62,9 +64,9 @@ export default function Accueil() {
       setLocalise(true);
       try {
         const p = await maPosition();
-        if (!p) { Alert.alert('Position', 'Autorise la localisation dans Réglages pour chercher autour de toi.'); return; }
+        if (!p) { alerte('Position', Platform.OS === 'web' ? 'Safari doit pouvoir utiliser ta position : touche « Autoriser » quand il le demande. Si tu as refusé, va dans Réglages › Safari › Position et choisis « Demander ».' : 'Autorise la localisation dans Réglages pour chercher autour de toi.'); return; }
         setPosition(p);
-      } catch { Alert.alert('Position', 'Impossible de trouver ta position pour le moment.'); return; }
+      } catch { alerte('Position', 'Impossible de trouver ta position pour le moment.'); return; }
       finally { setLocalise(false); }
     }
     setRayon(km);
@@ -161,6 +163,12 @@ export default function Accueil() {
               ) : null}
             </>
           )}
+          {donStripePossible ? (
+            <Pressable onPress={ouvrirDon} style={styles.don} accessibilityRole="button">
+              <Ionicons name="heart" size={16} color={colors.danger} />
+              <Text style={styles.donTexte}>Soutenir GORETROC par un don</Text>
+            </Pressable>
+          ) : null}
         </ScrollView>
       </SafeAreaView>
     </View>
@@ -168,7 +176,7 @@ export default function Accueil() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: space.xl, paddingBottom: 140, paddingTop: Platform.OS === 'web' ? 84 : space.xl },
+  content: { padding: space.xl, paddingBottom: 140 },
   marque: { flexDirection: 'row', alignItems: 'center', marginBottom: space.xl },
   logo: { width: 40, height: 40, borderRadius: 11 },
   nom: { marginLeft: space.sm, fontSize: 20, fontWeight: '800', letterSpacing: 1.5, color: colors.text, flex: 1 },
@@ -183,6 +191,8 @@ const styles = StyleSheet.create({
   defilantContenu: { gap: space.sm, paddingHorizontal: space.xl, alignItems: 'center' },
   autour: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 4 },
   autourTexte: { fontSize: 13, fontWeight: '700', color: colors.textSoft },
+  don: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: space.xl, paddingVertical: 12 },
+  donTexte: { fontSize: 14, fontWeight: '700', color: colors.textSoft, textDecorationLine: 'underline' },
   chip: { borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
   chipActif: { borderWidth: 1.5, borderColor: '#FFFFFF', borderBottomColor: colors.glassEdgeDark, shadowColor: colors.glassShadow, shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
   chipVerre: { backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' },

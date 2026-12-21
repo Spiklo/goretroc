@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { alerte } from '@/lib/alerte';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, type Href } from 'expo-router';
@@ -11,6 +12,7 @@ import { GlassButton, GlassCard, GradientButton } from '@/components/Glass';
 import { messageErreur } from '@/lib/supabase';
 import { useSession } from '@/state/session';
 import { useBlocages } from '@/state/blocages';
+import { donStripePossible, ouvrirDon } from '@/lib/dons';
 import { colors, space, type } from '@/theme';
 
 type Ligne = { icone: ComponentProps<typeof Ionicons>['name']; label: string; href?: Href; etape?: string };
@@ -18,7 +20,6 @@ const LIGNES: Ligne[] = [
   { icone: 'document-text-outline', label: "Conditions générales d'utilisation", href: '/cgu' },
   { icone: 'shield-checkmark-outline', label: 'Politique de confidentialité', href: '/confidentialite' },
   { icone: 'notifications-outline', label: 'Notifications', etape: 'Étape 4' },
-  { icone: 'sparkles-outline', label: 'Soutenir GORETROC', etape: 'Étape 4' },
 ];
 
 export default function Profil() {
@@ -33,7 +34,7 @@ export default function Profil() {
   }, [profil?.id]));
 
   function demanderSuppression() {
-    Alert.alert(
+    alerte(
       'Supprimer mon compte',
       'Tes annonces, photos, favoris et messages GORETROC seront effacés définitivement. Cette action ne peut pas être annulée.',
       [
@@ -42,14 +43,30 @@ export default function Profil() {
           text: 'Supprimer', style: 'destructive',
           onPress: async () => {
             setSuppression(true);
-            try { await supprimerCompte(); Alert.alert('Compte supprimé', 'Ton compte GORETROC a été supprimé.'); }
-            catch (e) { Alert.alert('Suppression impossible', messageErreur(e)); }
+            try { await supprimerCompte(); alerte('Compte supprimé', 'Ton compte GORETROC a été supprimé.'); }
+            catch (e) { alerte('Suppression impossible', messageErreur(e)); }
             finally { setSuppression(false); }
           },
         },
       ],
     );
   }
+
+  const don = donStripePossible ? (
+    <GlassCard strong style={{ marginTop: space.xl }}>
+      <View style={styles.donTete}>
+        <View style={styles.donIcone}><Ionicons name="heart" size={22} color={colors.danger} /></View>
+        <View style={{ flex: 1 }}>
+          <Text style={type.headline}>Soutenir GORETROC</Text>
+          <Text style={type.small}>Paiement sécurisé par Stripe</Text>
+        </View>
+      </View>
+      <Text style={[type.body, { marginVertical: space.md }]}>
+        GORETROC est gratuite et sans publicité. Un don, même petit, aide à l’améliorer et à la faire connaître.
+      </Text>
+      <GradientButton label="Faire un don" onPress={ouvrirDon} />
+    </GlassCard>
+  ) : null;
 
   const liens = (
     <GlassCard style={{ marginTop: space.xl }}>
@@ -82,6 +99,7 @@ export default function Profil() {
           <GradientButton label={doitRejoindre ? 'Continuer' : 'Commencer'} onPress={() => router.push('/connexion')} />
           {doitRejoindre ? <GlassButton label="Se déconnecter" onPress={deconnecter} /> : null}
         </Prochainement>
+        {don}
         {liens}
       </Ecran>
     );
@@ -112,12 +130,13 @@ export default function Profil() {
           <View style={{ marginTop: space.md }}><GradientButton label="Déposer une annonce" onPress={() => router.push('/deposer')} /></View>
         </GlassCard>
       )}
+      {don}
       {liens}
       <View style={{ gap: space.md, marginTop: space.xl }}>
         {estAdmin ? <GradientButton label="Modération des signalements" onPress={() => router.push('/moderation')} /> : null}
         {bloques.length ? (
           <GlassButton label={`Débloquer ${bloques.length} membre${bloques.length > 1 ? 's' : ''}`}
-            onPress={() => toutDebloquer().catch((e) => Alert.alert('Erreur', messageErreur(e)))} />
+            onPress={() => toutDebloquer().catch((e) => alerte('Erreur', messageErreur(e)))} />
         ) : null}
         <GlassButton label="Se déconnecter" onPress={deconnecter} />
         {suppression ? (
@@ -140,6 +159,8 @@ const styles = StyleSheet.create({
   identite: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   avatar: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
   avatarTexte: { color: colors.onIce, fontSize: 24, fontWeight: '800' },
+  donTete: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  donIcone: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.8)', borderWidth: 1.5, borderColor: '#FFFFFF' },
   supprimer: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingVertical: 12 },
   supprimerTexte: { color: colors.danger, fontSize: 15, fontWeight: '600' },
 });

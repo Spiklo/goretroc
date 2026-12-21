@@ -59,7 +59,7 @@ export function Prochainement({
 }
 
 const styles = StyleSheet.create({
-  content: { padding: space.xl, paddingBottom: 140, paddingTop: Platform.OS === 'web' ? 84 : space.xl },
+  content: { padding: space.xl, paddingBottom: 140 },
   iconeRond: {
     alignSelf: 'center', width: 64, height: 64, borderRadius: 32, marginBottom: space.lg,
     alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(58,63,71,0.08)',
