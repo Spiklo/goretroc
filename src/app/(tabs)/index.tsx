@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -168,7 +168,7 @@ export default function Accueil() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: space.xl, paddingBottom: 140 },
+  content: { padding: space.xl, paddingBottom: 140, paddingTop: Platform.OS === 'web' ? 84 : space.xl },
   marque: { flexDirection: 'row', alignItems: 'center', marginBottom: space.xl },
   logo: { width: 40, height: 40, borderRadius: 11 },
   nom: { marginLeft: space.sm, fontSize: 20, fontWeight: '800', letterSpacing: 1.5, color: colors.text, flex: 1 },

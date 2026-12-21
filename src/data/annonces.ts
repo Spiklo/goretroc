@@ -120,8 +120,20 @@ export async function maPosition(): Promise<{ lat: number; lng: number } | null>
   return p ? { lat: arrondir(p.coords.latitude), lng: arrondir(p.coords.longitude) } : null;
 }
 
-/** Coordonnées approximatives d'une ville (pour la recherche « autour de moi »). */
+/** Coordonnées approximatives d'une ville (pour la recherche « autour de moi »).
+ *  1) Géoplateforme de l'État (data.geopf.fr), qui marche aussi dans un navigateur ;
+ *  2) sinon le géocodeur du téléphone. */
 export async function localiserVille(ville: string, codePostal: string): Promise<{ lat: number; lng: number } | null> {
+  try {
+    const q = encodeURIComponent(ville);
+    const cp = /^[0-9]{5}$/.test(codePostal) ? `&postcode=${codePostal}` : '';
+    const r = await fetch(`https://data.geopf.fr/geocodage/search?q=${q}${cp}&type=municipality&limit=1`);
+    if (r.ok) {
+      const j = (await r.json()) as { features?: { geometry?: { coordinates?: [number, number] } }[] };
+      const c = j.features?.[0]?.geometry?.coordinates;
+      if (c) return { lat: arrondir(c[1]), lng: arrondir(c[0]) };
+    }
+  } catch { /* on essaie le téléphone */ }
   try {
     const r = await Location.geocodeAsync(`${codePostal ? codePostal + ' ' : ''}${ville}, France`);
     return r[0] ? { lat: arrondir(r[0].latitude), lng: arrondir(r[0].longitude) } : null;
