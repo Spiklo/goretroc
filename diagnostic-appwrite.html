@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17211d">
+  <title>Diagnostic Appwrite — GORETROC</title>
+  <style>
+    body{font-family:system-ui,-apple-system,sans-serif;background:#f5f7f3;color:#17211d;margin:0;padding:24px}
+    main{max-width:620px;margin:6vh auto;background:white;border:1px solid #dfe5dc;border-radius:20px;padding:24px}
+    h1{margin-top:0}p{line-height:1.55}.item{padding:14px;border-radius:12px;background:#f2f5ef;margin:10px 0}
+    button{border:0;border-radius:12px;background:#17211d;color:white;padding:13px 18px;font-weight:700;font-size:15px}
+    code{overflow-wrap:anywhere}.muted{color:#657168;font-size:13px}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Diagnostic GORETROC</h1>
+  <p>Cette page vérifie la configuration publique et la communication avec Appwrite. Elle ne demande aucun mot de passe ni aucune clé secrète.</p>
+  <div class="item"><strong>Projet :</strong> <code id="project">chargement…</code></div>
+  <div class="item"><strong>Endpoint :</strong> <code id="endpoint">chargement…</code></div>
+  <div class="item"><strong>SDK :</strong> <span id="sdk">en attente</span></div>
+  <div class="item"><strong>Connexion API :</strong> <span id="api">en attente</span></div>
+  <div class="item"><strong>Lecture des annonces :</strong> <span id="rows">en attente</span></div>
+  <button id="run">Lancer le diagnostic</button>
+  <p class="muted">Une réponse « non connecté » est normale si aucun membre n'est connecté. Une erreur de plateforme indique généralement que le domaine de cette page n'a pas encore été ajouté dans Appwrite.</p>
+  <p><a href="index.html">Retour à GORETROC</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
+<script src="appwrite.config.js"></script>
+<script src="appwrite-client.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  $("project").textContent = window.GORETROC_CONFIG?.projectId || "absent";
+  $("endpoint").textContent = window.GORETROC_CONFIG?.endpoint || "absent";
+  $("sdk").textContent = window.GORETROC_BACKEND?.ready ? "chargé" : "non chargé";
+  $("run").addEventListener("click", async () => {
+    $("api").textContent = "test en cours…";
+    try {
+      const user = await window.GORETROC_BACKEND.currentUser();
+      $("api").textContent = user ? "connecté : " + user.name : "API joignable — aucun utilisateur connecté (normal)";
+      try {
+        const rows = await window.GORETROC_BACKEND.listPublicListings();
+        $("rows").textContent = rows.length + " annonce(s) lisible(s)";
+      } catch (readError) {
+        $("rows").textContent = "échec de lecture : " + (readError.message || "permissions à vérifier");
+      }
+    } catch (e) {
+      $("api").textContent = "échec : " + (e.message || "erreur inconnue");
+      $("rows").textContent = "non testé";
+    }
+  });
+</script>
+</body>
+</html>
