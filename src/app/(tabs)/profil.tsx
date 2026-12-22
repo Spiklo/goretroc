@@ -1,3 +1,4 @@
+import { Parrainage } from '@/components/Parrainage';
 import { useCallback, useState } from 'react';
 import { alerte } from '@/lib/alerte';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -131,6 +132,7 @@ export default function Profil() {
         </GlassCard>
       )}
       {don}
+      <Parrainage />
       {liens}
       <View style={{ gap: space.md, marginTop: space.xl }}>
         <GlassButton label="Mes alertes de recherche" onPress={() => router.push('/alertes')} />

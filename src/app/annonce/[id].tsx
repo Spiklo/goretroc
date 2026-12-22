@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Image, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -10,6 +11,8 @@ import {
   Annonce, annoncesDuMembre, annoncesSimilaires, contrepartie, ICONE_CATEGORIE, infosMembre, labelType, lireAnnonce, quand, supprimerAnnonce,
 } from '@/data/annonces';
 import { ouvrirConversation } from '@/data/messagerie';
+import { Avis, avisDuMembre, ProfilPublic, profilPublic } from '@/data/avis';
+import { CarteZone } from '@/components/CarteZone';
 import { alerte } from '@/lib/alerte';
 import { LIEN_SITE, partagerTexte } from '@/lib/partage';
 import { ajouterVu } from '@/lib/vus';
@@ -19,6 +22,15 @@ import { useFavoris } from '@/state/favoris';
 import { useSession } from '@/state/session';
 import { useBlocages } from '@/state/blocages';
 import { colors, radius, space, type } from '@/theme';
+
+function Badge({ icone, texte }: { icone: React.ComponentProps<typeof Ionicons>['name']; texte: string }) {
+  return (
+    <View style={styles.badge}>
+      <Ionicons name={icone} size={14} color={colors.mintDark} />
+      <Text style={styles.badgeTexte}>{texte}</Text>
+    </View>
+  );
+}
 
 const moisAnnee = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 
@@ -38,6 +50,8 @@ export default function FicheAnnonce() {
   const [membre, setMembre] = useState<{ depuis: string | null; nbAnnonces: number } | null>(null);
   const [autres, setAutres] = useState<Annonce[]>([]);
   const [similaires, setSimilaires] = useState<Annonce[]>([]);
+  const [pub, setPub] = useState<ProfilPublic | null>(null);
+  const [avis, setAvis] = useState<Avis[]>([]);
 
   useFocusEffect(useCallback(() => {
     if (!id) return;
@@ -48,6 +62,8 @@ export default function FicheAnnonce() {
       infosMembre(a.user_id).then(setMembre).catch(() => {});
       annoncesDuMembre(a.user_id, a.id).then(setAutres).catch(() => {});
       annoncesSimilaires(a).then(setSimilaires).catch(() => {});
+      profilPublic(a.user_id).then(setPub).catch(() => {});
+      avisDuMembre(a.user_id).then(setAvis).catch(() => {});
     }).catch((e) => setErreur(messageErreur(e))).finally(() => setChargement(false));
   }, [id]));
 
@@ -193,6 +209,13 @@ export default function FicheAnnonce() {
         ))}
       </View>
 
+      {annonce.lat != null && annonce.lng != null ? (
+        <View style={styles.bloc}>
+          <Text style={styles.sousTitre}>Localisation</Text>
+          <CarteZone lat={annonce.lat} lng={annonce.lng} ville={annonce.ville} />
+        </View>
+      ) : null}
+
       {!cherche ? (
         <View style={styles.bloc}>
           <Text style={styles.sousTitre}>Mode de remise</Text>
@@ -220,10 +243,37 @@ export default function FicheAnnonce() {
           <Text style={type.small}>{membre ? `${membre.nbAnnonces} annonce${membre.nbAnnonces > 1 ? 's' : ''}` : ' '}</Text>
         </View>
       </View>
-      {membre?.depuis ? (
+      {pub && pub.nbAvis > 0 && pub.note != null ? (
         <View style={[styles.meta, { marginTop: space.md }]}>
+          {[1, 2, 3, 4, 5].map((i) => (
+            <Ionicons key={i} name={pub.note! >= i - 0.25 ? 'star' : pub.note! >= i - 0.75 ? 'star-half' : 'star-outline'} size={16} color="#F5B301" />
+          ))}
+          <Text style={[type.small, { marginLeft: 4, fontWeight: '700', color: colors.text }]}>{pub.note.toFixed(1).replace('.', ',')}</Text>
+          <Text style={type.small}> · {pub.nbAvis} avis</Text>
+        </View>
+      ) : null}
+      {membre?.depuis ? (
+        <View style={[styles.meta, { marginTop: space.sm }]}>
           <Ionicons name="person-outline" size={15} color={colors.textMuted} />
           <Text style={type.small}>Membre depuis {moisAnnee(membre.depuis)}</Text>
+        </View>
+      ) : null}
+      {pub && (pub.reactif || pub.confiance || pub.parrain) ? (
+        <View style={styles.badges}>
+          {pub.confiance ? <Badge icone="shield-checkmark" texte="Membre de confiance" /> : null}
+          {pub.reactif ? <Badge icone="flash" texte="Réactif" /> : null}
+          {pub.parrain ? <Badge icone="people" texte="Ambassadeur" /> : null}
+        </View>
+      ) : null}
+      {avis.length ? (
+        <View style={{ marginTop: space.lg, gap: space.sm }}>
+          <Text style={[type.small, { fontWeight: '800', color: colors.text }]}>Derniers avis</Text>
+          {avis.slice(0, 3).map((a) => (
+            <View key={a.id} style={styles.avis}>
+              <Text style={[type.small, { fontWeight: '700', color: colors.text }]}>{'★'.repeat(a.note)}{'☆'.repeat(5 - a.note)}  {a.auteur}</Text>
+              {a.commentaire ? <Text style={[type.small, { marginTop: 2 }]} numberOfLines={3}>{a.commentaire}</Text> : null}
+            </View>
+          ))}
         </View>
       ) : null}
       {large ? <View style={{ marginTop: space.lg }}>{actions}</View> : null}
@@ -308,6 +358,10 @@ const styles = StyleSheet.create({
     position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xl,
     backgroundColor: 'rgba(246,249,255,0.94)', borderTopWidth: 1, borderTopColor: colors.glassEdgeDark,
   },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: space.md },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.mintSoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  badgeTexte: { fontSize: 12, fontWeight: '800', color: colors.mintDark },
+  avis: { backgroundColor: '#F5F7FA', borderRadius: radius.sm, padding: space.sm },
   liensSecu: { marginTop: space.xl, gap: 2 },
   lienSecu: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 },
   lienTexte: { fontSize: 14, color: colors.textSoft, fontWeight: '600', textDecorationLine: 'underline' },

@@ -1,3 +1,4 @@
+import { lireParrain } from '@/lib/parrainage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { PHOTO_BUCKET, Profil, supabase, TERMS_VERSION } from '@/lib/supabase';
@@ -39,7 +40,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const chargerProfil = useCallback(async (uid: string | undefined) => {
     if (!uid) { setProfil(null); return; }
-    const { data, error } = await supabase.from('gt_profiles').select('*').eq('id', uid).maybeSingle();
+    const { data, error } = await supabase.from('gt_profiles').select('id, username, city, account_type, avatar_url, terms_version, terms_accepted_at, created_at').eq('id', uid).maybeSingle();
     if (error) throw error;
     setProfil((data as Profil) ?? null);
   }, []);
@@ -63,7 +64,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password: motDePasse,
-      options: { data: { app: 'goretroc', username: pseudo.trim(), account_type: typeCompte, terms_version: TERMS_VERSION } },
+      options: { data: { app: 'goretroc', username: pseudo.trim(), account_type: typeCompte, terms_version: TERMS_VERSION, parrain: (await lireParrain()) ?? undefined } },
     });
     if (error) throw error;
     // Supabase renvoie un utilisateur sans identités si l'e-mail est déjà utilisé
@@ -80,7 +81,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const rejoindre = useCallback(async (pseudo: string, typeCompte: 'particulier' | 'professionnel') => {
     const { data, error } = await supabase.rpc('gt_join', {
-      p_username: pseudo.trim(), p_terms_version: TERMS_VERSION, p_account_type: typeCompte,
+      p_username: pseudo.trim(), p_terms_version: TERMS_VERSION, p_account_type: typeCompte, p_parrain: await lireParrain(),
     });
     if (error) throw error;
     setProfil(data as Profil);

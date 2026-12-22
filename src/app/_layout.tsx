@@ -2,6 +2,8 @@ import { Stack } from 'expo-router';
 import { View } from 'react-native';
 import { BarreSite } from '@/components/BarreSite';
 import { useEcranLarge } from '@/lib/ecranLarge';
+import { useEffect } from 'react';
+import { retenirParrainDepuisLien } from '@/lib/parrainage';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FavorisProvider } from '@/state/favoris';
@@ -11,6 +13,7 @@ import { colors } from '@/theme';
 
 export default function RootLayout() {
   const large = useEcranLarge();
+  useEffect(() => { retenirParrainDepuisLien(); }, []);
   return (
     <SafeAreaProvider>
       <SessionProvider>
@@ -39,6 +42,7 @@ export default function RootLayout() {
           <Stack.Screen name="aide-redaction" options={{ title: '', headerTransparent: true, headerBackTitle: 'Accueil', headerTintColor: colors.accentDark }} />
           <Stack.Screen name="securite" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
           <Stack.Screen name="proposer/[id]" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
+          <Stack.Screen name="avis/[conv]" options={{ presentation: 'modal', title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
           <Stack.Screen name="alertes" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
           <Stack.Screen name="signaler" options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen name="cgu" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />

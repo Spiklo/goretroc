@@ -56,6 +56,7 @@ export default function Conversation() {
   function options() {
     if (!infos) return;
     alerte(infos.autreNom, undefined, [
+      { text: 'Laisser un avis', onPress: () => router.push({ pathname: '/avis/[conv]', params: { conv: infos.id, nom: infos.autreNom } }) },
       { text: 'Signaler ce membre', onPress: () => router.push({ pathname: '/signaler', params: { membre: infos.autreId, conv: infos.id } }) },
       { text: 'Bloquer ce membre', style: 'destructive', onPress: () => alerte(
         `Bloquer ${infos.autreNom} ?`,
@@ -78,7 +79,7 @@ export default function Conversation() {
               <Text style={type.title} numberOfLines={1}>{infos?.autreNom ?? ' '}</Text>
               <Text style={type.small} numberOfLines={1}>{infos?.titreAnnonce ?? ''}</Text>
             </View>
-            <Pressable onPress={options} hitSlop={10} accessibilityLabel="Signaler ou bloquer" style={styles.btnOptions}>
+            <Pressable onPress={options} hitSlop={10} accessibilityLabel="Avis, signaler ou bloquer" style={styles.btnOptions}>
               <Ionicons name="ellipsis-horizontal" size={20} color={colors.text} />
             </Pressable>
           </View>
