@@ -66,7 +66,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <style>${STYLE}</style></head><body>
 <header><div class="barre"><a href="${BASE}/"><img src="${BASE}/apple-touch-icon.png" alt="GORETROC"></a><b>GORETROC</b><a class="bouton" href="${BASE}/deposer">Déposer une annonce</a></div></header>
 <main>${contenu}</main>
-<footer>GORETROC · le troc et le don entre voisins · <a href="${BASE}/annonces/">Toutes les annonces</a> · <a href="${BASE}/cgu">Conditions générales</a> · <a href="${BASE}/confidentialite">Confidentialité</a></footer>
+<footer>GORETROC · le troc et le don entre voisins · <a href="${BASE}/annonces/">Toutes les annonces</a> · <a href="${BASE}/mission">Notre mission</a> · <a href="${BASE}/cgu">Conditions générales</a> · <a href="${BASE}/confidentialite">Confidentialité</a></footer>
 </body></html>`;
 }
 
