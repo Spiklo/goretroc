@@ -70,6 +70,18 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 </body></html>`;
 }
 
+// Mise en page du plan du site quand un humain l'ouvre dans un navigateur (Google l'ignore)
+const XSL = `<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:s="http://www.sitemaps.org/schemas/sitemap/0.9">
+<xsl:output method="html" encoding="UTF-8"/>
+<xsl:template match="/"><html lang="fr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Plan du site GORETROC</title>
+<style>body{font-family:-apple-system,Inter,sans-serif;background:#E4E7EE;color:#1E2533;margin:0;padding:24px}h1{font-size:24px}p{color:#555E70}
+ul{list-style:none;padding:0}li{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px}a{color:#0B7F73;font-weight:700;word-break:break-all}small{display:block;color:#555E70;margin-top:2px}</style></head>
+<body><h1>Plan du site GORETROC</h1><p>Cette page sert aux moteurs de recherche comme Google. <xsl:value-of select="count(s:urlset/s:url)"/> pages, mises à jour chaque nuit.</p>
+<ul><xsl:for-each select="s:urlset/s:url"><li><a href="{s:loc}"><xsl:value-of select="s:loc"/></a><small>Mise à jour : <xsl:value-of select="s:lastmod"/></small></li></xsl:for-each></ul></body></html></xsl:template>
+</xsl:stylesheet>
+`;
+
 const photo1 = (a) => [...(a.gt_ad_photos ?? [])].sort((x, y) => x.position - y.position)[0]?.url ?? '';
 const carte = (a) => `<a class="carte" href="${BASE}/annonces/${a.id}.html"><div class="ph" style="background-image:url('${esc(photo1(a))}')"></div><b>${esc(court(a.title, 60))}</b><i>${esc(CONTREPARTIE[a.ad_type] ?? '')}</i><small>${esc(ville(a.city))}</small></a>`;
 
@@ -149,7 +161,8 @@ ${autres.length ? `<h2>Autres annonces à ${esc(v)}</h2><div class="grille">${au
 
   // 4. plan du site
   const jour = new Date().toISOString().slice(0, 10);
-  await writeFile(join(SORTIE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${jour}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+  await writeFile(join(SORTIE, 'sitemap.xsl'), XSL);
+  await writeFile(join(SORTIE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet type="text/xsl" href="${BASE}/sitemap.xsl"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${esc(u)}</loc><lastmod>${jour}</lastmod></url>`).join('\n')}\n</urlset>\n`);
   console.log(`${annonces.length} annonces, ${parVille.size} villes, ${parCat.size} catégories, ${urls.length} adresses dans le plan du site.`);
 }
 
