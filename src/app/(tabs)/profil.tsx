@@ -18,6 +18,7 @@ import { colors, space, type } from '@/theme';
 
 type Ligne = { icone: ComponentProps<typeof Ionicons>['name']; label: string; href?: Href; etape?: string };
 const LIGNES: Ligne[] = [
+  { icone: 'sparkles-outline', label: 'Notre mission', href: '/mission' },
   { icone: 'document-text-outline', label: "Conditions générales d'utilisation", href: '/cgu' },
   { icone: 'shield-checkmark-outline', label: 'Politique de confidentialité', href: '/confidentialite' },
   { icone: 'notifications-outline', label: 'Notifications', etape: 'Étape 4' },

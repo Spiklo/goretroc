@@ -43,6 +43,7 @@ export default function RootLayout() {
           <Stack.Screen name="securite" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
           <Stack.Screen name="proposer/[id]" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
           <Stack.Screen name="avis/[conv]" options={{ presentation: 'modal', title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
+          <Stack.Screen name="mission" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
           <Stack.Screen name="alertes" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
           <Stack.Screen name="signaler" options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen name="cgu" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />

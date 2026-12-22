@@ -9,6 +9,7 @@ import { LARGEUR_SITE, useEcranLarge } from '@/lib/ecranLarge';
 import { ouvrirDon } from '@/lib/dons';
 import { AuroraBackground, GlassButton, GlassCard, GradientButton } from '@/components/Glass';
 import { GrilleAnnonces, RangeeAnnonces } from '@/components/AnnonceCard';
+import { Tendances } from '@/components/Tendances';
 import { annoncesParIds } from '@/data/annonces';
 import { creerAlerte, listerAlertes, nouveautes } from '@/data/alertes';
 import { lireVus } from '@/lib/vus';
@@ -205,6 +206,8 @@ export default function Accueil() {
 
           {!recherche && !categorie && !typeF && !rayon ? <View style={{ marginTop: -space.md, marginBottom: space.xl }}><RangeeAnnonces titre="Vus récemment" annonces={vus} /></View> : null}
 
+          {!recherche && !categorie && !typeF && !rayon && !chargement ? <Tendances annonces={annonces} onChoisir={(c) => setCategorie(c)} /> : null}
+
           {recherche || categorie || typeF || rayon ? (
             <Pressable onPress={nouvelleAlerte} disabled={creationAlerte} style={styles.boutonAlerte} accessibilityRole="button">
               {creationAlerte ? <ActivityIndicator size="small" color={colors.mintDark} /> : <Ionicons name="notifications-outline" size={18} color={colors.mintDark} />}
@@ -244,6 +247,7 @@ export default function Accueil() {
             <View style={styles.pied}>
               <Text style={styles.piedMarque}>GORETROC · le troc et le don entre voisins</Text>
               <View style={styles.piedLiens}>
+                <Pressable onPress={() => router.push('/mission')}><Text style={styles.piedLien}>Notre mission</Text></Pressable>
                 <Pressable onPress={() => router.push('/cgu')}><Text style={styles.piedLien}>Conditions générales</Text></Pressable>
                 <Pressable onPress={() => router.push('/confidentialite')}><Text style={styles.piedLien}>Confidentialité</Text></Pressable>
                 <Pressable onPress={() => router.push('/securite')}><Text style={styles.piedLien}>Conseils de sécurité</Text></Pressable>
