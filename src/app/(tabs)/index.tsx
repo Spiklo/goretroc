@@ -4,7 +4,9 @@ import { ActivityIndicator, Image, Platform, Pressable, RefreshControl, ScrollVi
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { LARGEUR_SITE, useEcranLarge } from '@/lib/ecranLarge';
+import { ouvrirDon } from '@/lib/dons';
 import { AuroraBackground, GlassButton, GlassCard, GradientButton } from '@/components/Glass';
 import { GrilleAnnonces } from '@/components/AnnonceCard';
 import { Annonce, CATEGORIES, Categorie, distanceKm, maPosition, PAR_PAGE, rechercherAnnonces, TYPES, TypeAnnonce } from '@/data/annonces';
@@ -32,6 +34,13 @@ export default function Accueil() {
   const [rayon, setRayon] = useState<number | null>(null);
   const [localise, setLocalise] = useState(false);
   const demande = useRef(0);
+  const large = useEcranLarge();
+  // la barre du haut du site envoie la recherche et la catégorie dans l'adresse
+  const params = useLocalSearchParams<{ q?: string; categorie?: string }>();
+  useEffect(() => { if (typeof params.q === 'string') { setSaisie(params.q); setRecherche(params.q); } }, [params.q]);
+  useEffect(() => {
+    if (typeof params.categorie === 'string') setCategorie(CATEGORIES.includes(params.categorie as Categorie) ? (params.categorie as Categorie) : null);
+  }, [params.categorie]);
 
   // la recherche part 0,4 s après la dernière lettre tapée
   useEffect(() => { const t = setTimeout(() => setRecherche(saisie), 400); return () => clearTimeout(t); }, [saisie]);
@@ -101,42 +110,48 @@ export default function Accueil() {
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, large && styles.contentLarge]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={rafraichit} onRefresh={() => { setRafraichit(true); charger(0); }} />}
         >
-          <View style={styles.marque}>
-            <Image source={require('../../../assets/icon.png')} style={styles.logo} />
-            <Text style={styles.nom}>GORETROC</Text>
-          </View>
+          {!large ? (
+            <View style={styles.marque}>
+              <Image source={require('../../../assets/icon.png')} style={styles.logo} />
+              <Text style={styles.nom}>GORETROC</Text>
+            </View>
+          ) : null}
 
           <GlassCard strong style={{ marginBottom: space.xl }}>
-            <Text style={type.caption}>LE LOCAL A DU BON</Text>
-            <Text style={[type.display, { marginTop: 6 }]}>Les bonnes choses{'\n'}circulent ici.</Text>
-            <Text style={[type.body, { marginTop: space.sm, marginBottom: space.lg }]}>
-              Donnez, échangez et partagez des services, tout près de chez vous.
-            </Text>
-            <GradientButton label="Déposer une annonce" onPress={() => router.push('/deposer')} />
+            <View style={large ? styles.heroLarge : undefined}>
+              <View style={large ? { flex: 1 } : undefined}>
+                <Text style={type.caption}>LE LOCAL A DU BON</Text>
+                <Text style={[type.display, { marginTop: 6 }]}>Les bonnes choses{large ? ' ' : '\n'}circulent ici.</Text>
+                <Text style={[type.body, { marginTop: space.sm, marginBottom: large ? 0 : space.lg }]}>
+                  Donnez, échangez et partagez des services, tout près de chez vous.
+                </Text>
+              </View>
+              {!large ? <GradientButton label="Déposer une annonce" onPress={() => router.push('/deposer')} /> : null}
+            </View>
           </GlassCard>
 
           <Decouvrir onAction={decouvrir} />
 
-          <View style={styles.recherche}>
+          {!large ? <View style={styles.recherche}>
             <Ionicons name="search" size={18} color={colors.textMuted} />
             <TextInput value={saisie} onChangeText={setSaisie} placeholder="Un vélo, un coup de main, une ville…"
               placeholderTextColor={colors.textMuted} style={styles.input} returnKeyType="search" clearButtonMode="while-editing"
               accessibilityLabel="Rechercher une annonce" />
-          </View>
+          </View> : null}
 
           <View style={styles.filtres}>
             {puce(typeF === null, 'Tout voir', () => setTypeF(null))}
             {TYPES.map((t) => puce(typeF === t.cle, t.label, () => setTypeF(t.cle)))}
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.defilant} contentContainerStyle={styles.defilantContenu}>
+          {!large ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.defilant} contentContainerStyle={styles.defilantContenu}>
             {puce(categorie === null, 'Toutes catégories', () => setCategorie(null))}
             {CATEGORIES.map((c) => puce(categorie === c, c, () => setCategorie(c)))}
-          </ScrollView>
+          </ScrollView> : null}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.defilant, { marginBottom: space.xl }]} contentContainerStyle={styles.defilantContenu}>
             <View style={styles.autour}>
               {localise ? <ActivityIndicator size="small" color={colors.accent} /> : <Ionicons name="navigate-outline" size={15} color={colors.textSoft} />}
@@ -147,7 +162,7 @@ export default function Accueil() {
           </ScrollView>
 
           <Text style={type.caption}>{rayon ? `À MOINS DE ${rayon} KM` : 'À DEUX PAS DE VOUS'}</Text>
-          <Text style={[type.title, { marginBottom: space.md }]}>À découvrir</Text>
+          <Text style={[type.title, { marginBottom: space.md }]}>{categorie ? categorie : recherche ? `Résultats pour « ${recherche} »` : 'À découvrir'}</Text>
 
           {chargement ? (
             <ActivityIndicator color={colors.accent} style={{ marginTop: space.xl }} />
@@ -173,6 +188,18 @@ export default function Accueil() {
               ) : null}
             </>
           )}
+
+          {large ? (
+            <View style={styles.pied}>
+              <Text style={styles.piedMarque}>GORETROC · le troc et le don entre voisins</Text>
+              <View style={styles.piedLiens}>
+                <Pressable onPress={() => router.push('/cgu')}><Text style={styles.piedLien}>Conditions générales</Text></Pressable>
+                <Pressable onPress={() => router.push('/confidentialite')}><Text style={styles.piedLien}>Confidentialité</Text></Pressable>
+                <Pressable onPress={() => router.push('/securite')}><Text style={styles.piedLien}>Conseils de sécurité</Text></Pressable>
+                <Pressable onPress={() => ouvrirDon()}><Text style={styles.piedLien}>Soutenir GORETROC</Text></Pressable>
+              </View>
+            </View>
+          ) : null}
         </ScrollView>
       </SafeAreaView>
     </View>
@@ -181,6 +208,12 @@ export default function Accueil() {
 
 const styles = StyleSheet.create({
   content: { padding: space.xl, paddingBottom: 140 },
+  contentLarge: { width: '100%', maxWidth: LARGEUR_SITE, alignSelf: 'center', paddingTop: space.xl, paddingBottom: space.xl },
+  heroLarge: { flexDirection: 'row', alignItems: 'center', gap: space.xl },
+  pied: { marginTop: space.xxl, paddingTop: space.xl, borderTopWidth: 1, borderTopColor: colors.glassEdgeDark, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.md },
+  piedMarque: { fontSize: 13, fontWeight: '700', color: colors.textSoft },
+  piedLiens: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xl },
+  piedLien: { fontSize: 13, color: colors.textSoft, textDecorationLine: 'underline' },
   marque: { flexDirection: 'row', alignItems: 'center', marginBottom: space.xl },
   logo: { width: 40, height: 40, borderRadius: 11 },
   nom: { marginLeft: space.sm, fontSize: 20, fontWeight: '800', letterSpacing: 1.5, color: colors.text, flex: 1 },

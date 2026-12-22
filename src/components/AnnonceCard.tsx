@@ -6,6 +6,7 @@ import { GlassCard } from './Glass';
 import { Annonce, contrepartie, ICONE_CATEGORIE, labelType } from '@/data/annonces';
 import { useFavoris } from '@/state/favoris';
 import { colors, radius, space, type } from '@/theme';
+import { useColonnes } from '@/lib/ecranLarge';
 
 export function AnnonceCard({ annonce, distance }: { annonce: Annonce; distance?: number | null }) {
   const { estFavori, basculer } = useFavoris();
@@ -45,16 +46,17 @@ export function AnnonceCard({ annonce, distance }: { annonce: Annonce; distance?
   );
 }
 
-/** Grille de 2 colonnes. */
+/** Grille d'annonces : 2 colonnes sur téléphone, 4 ou 5 sur grand écran. */
 export function GrilleAnnonces({ annonces, distanceDe }: { annonces: Annonce[]; distanceDe?: (a: Annonce) => number | null }) {
+  const n = useColonnes();
   const lignes: Annonce[][] = [];
-  for (let i = 0; i < annonces.length; i += 2) lignes.push(annonces.slice(i, i + 2));
+  for (let i = 0; i < annonces.length; i += n) lignes.push(annonces.slice(i, i + n));
   return (
     <>
       {lignes.map((ligne) => (
         <View key={ligne[0].id} style={styles.ligne}>
           {ligne.map((a) => <AnnonceCard key={a.id} annonce={a} distance={distanceDe ? distanceDe(a) : null} />)}
-          {ligne.length === 1 ? <View style={{ flex: 1 }} /> : null}
+          {Array.from({ length: n - ligne.length }, (_, k) => <View key={k} style={{ flex: 1 }} />)}
         </View>
       ))}
     </>

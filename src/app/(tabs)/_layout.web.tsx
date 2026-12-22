@@ -3,6 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 import { colors } from '@/theme';
+import { useEcranLarge } from '@/lib/ecranLarge';
 
 type Icone = ComponentProps<typeof Ionicons>['name'];
 const icone = (plein: Icone, vide: Icone) =>
@@ -13,6 +14,8 @@ const icone = (plein: Icone, vide: Icone) =>
  * comme sur iPhone. L'app iPhone garde la barre native d'Apple (_layout.tsx).
  */
 export default function TabsLayoutWeb() {
+  // sur grand écran, la barre du haut du site remplace les onglets du bas
+  const large = useEcranLarge();
   return (
     <Tabs
       screenOptions={{
@@ -20,7 +23,7 @@ export default function TabsLayoutWeb() {
         tabBarActiveTintColor: colors.accentDark,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
-        tabBarStyle: {
+        tabBarStyle: large ? { display: 'none' } : {
           position: 'absolute', left: 12, right: 12, bottom: 12, height: 66, paddingTop: 6, paddingBottom: 8,
           borderRadius: 33, borderTopWidth: 0,
           backgroundColor: 'rgba(246,249,255,0.82)',

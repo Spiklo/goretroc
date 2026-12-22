@@ -4,17 +4,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AuroraBackground, GlassCard } from './Glass';
 import { colors, space, type } from '@/theme';
+import { useEcranLarge } from '@/lib/ecranLarge';
 import type { ComponentProps } from 'react';
 
 /** Écran standard : fond aurore + défilement. */
 export function Ecran({ children }: { children: ReactNode }) {
+  const large = useEcranLarge();
   return (
     <View style={{ flex: 1 }}>
       <AuroraBackground />
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[styles.content, large && styles.contentLarge]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
@@ -60,6 +62,7 @@ export function Prochainement({
 
 const styles = StyleSheet.create({
   content: { padding: space.xl, paddingBottom: 140 },
+  contentLarge: { width: '100%', maxWidth: 860, alignSelf: 'center', paddingTop: space.xxl, paddingBottom: 60 },
   iconeRond: {
     alignSelf: 'center', width: 64, height: 64, borderRadius: 32, marginBottom: space.lg,
     alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(58,63,71,0.08)',

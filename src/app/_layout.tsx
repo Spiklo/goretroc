@@ -1,4 +1,7 @@
 import { Stack } from 'expo-router';
+import { View } from 'react-native';
+import { BarreSite } from '@/components/BarreSite';
+import { useEcranLarge } from '@/lib/ecranLarge';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FavorisProvider } from '@/state/favoris';
@@ -7,12 +10,15 @@ import { BlocagesProvider } from '@/state/blocages';
 import { colors } from '@/theme';
 
 export default function RootLayout() {
+  const large = useEcranLarge();
   return (
     <SafeAreaProvider>
       <SessionProvider>
       <BlocagesProvider>
       <FavorisProvider>
         <StatusBar style="dark" />
+        <View style={{ flex: 1 }}>
+        {large ? <BarreSite /> : null}
         <Stack screenOptions={{ contentStyle: { backgroundColor: colors.bgTop } }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen
@@ -36,6 +42,7 @@ export default function RootLayout() {
           <Stack.Screen name="cgu" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
           <Stack.Screen name="confidentialite" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
         </Stack>
+        </View>
       </FavorisProvider>
       </BlocagesProvider>
       </SessionProvider>

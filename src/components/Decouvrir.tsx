@@ -1,4 +1,5 @@
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { useEcranLarge } from '@/lib/ecranLarge';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import { GlassCard } from './Glass';
@@ -36,8 +37,10 @@ export async function partagerApp() {
 
 export function Decouvrir({ onAction }: { onAction: (a: ActionDecouvrir) => void }) {
   const tuiles = TUILES.filter((t) => t.cle !== 'soutenir' || donStripePossible);
+  // grand écran : toutes les tuiles sur une seule ligne
+  const parLigne = useEcranLarge() ? tuiles.length : 2;
   const lignes: (typeof tuiles)[] = [];
-  for (let i = 0; i < tuiles.length; i += 2) lignes.push(tuiles.slice(i, i + 2));
+  for (let i = 0; i < tuiles.length; i += parLigne) lignes.push(tuiles.slice(i, i + parLigne));
   return (
     <View style={{ marginBottom: space.xl }}>
       <Text style={type.caption}>EN UN GESTE</Text>
@@ -59,7 +62,7 @@ export function Decouvrir({ onAction }: { onAction: (a: ActionDecouvrir) => void
               )}
             </Pressable>
           ))}
-          {ligne.length === 1 ? <View style={{ flex: 1 }} /> : null}
+          {ligne.length < parLigne ? Array.from({ length: parLigne - ligne.length }, (_, k) => <View key={k} style={{ flex: 1 }} />) : null}
         </View>
       ))}
     </View>
