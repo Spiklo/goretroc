@@ -44,9 +44,9 @@ header{background:rgba(246,249,255,.92);border-bottom:1px solid rgba(92,102,122,
 main{max-width:1100px;margin:auto;padding:24px 20px 60px}
 h1{font-size:30px;margin:6px 0 4px}h2{font-size:21px;margin:28px 0 12px}
 .fil{font-size:13px;color:#555E70}.fil a{color:#0B7F73}
-.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .carte{background:#fff;border-radius:18px;padding:8px 8px 12px;text-decoration:none;color:inherit;box-shadow:0 6px 14px rgba(58,67,86,.1)}
-.carte .ph{aspect-ratio:1;border-radius:14px;background:#E6E9EF center/cover no-repeat}
+.carte .ph{aspect-ratio:1;border-radius:14px;background:#fff center/cover no-repeat}
 .carte b{display:block;margin:8px 4px 2px;font-size:15px}.carte i{font-style:normal;color:#0B7F73;font-weight:800;margin:0 4px;font-size:14px}
 .carte small{display:block;color:#555E70;margin:2px 4px}
 .fiche{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}@media(max-width:800px){.fiche{grid-template-columns:1fr}}
