@@ -1,4 +1,5 @@
-// Thème clair GORETROC : « verre glacé » (verre givré sur fond gris-bleu froid), comme l'icône GT.
+// Thème clair GORETROC « Glace & Menthe aurore » : verre glacé + une seule couleur vive pour les actions.
+// Ancien libellé : « verre glacé » (verre givré sur fond gris-bleu froid), comme l'icône GT.
 export const colors = {
   // fond gris-bleu froid
   bgTop: '#E4E7EE',
@@ -21,6 +22,13 @@ export const colors = {
   // dégradé « glace » des boutons, puces actives et avatars (texte foncé dessus)
   gradient: ['#FFFFFF', '#EEF2F9', '#D3D9E4'] as const,
   onIce: '#1E2533',
+
+  // « Menthe aurore » : la couleur des actions (déposer, contacter, proposer un échange)
+  mint: '#14B8A6',
+  mintDark: '#0B7F73',
+  mintSoft: '#E3F8F4',
+  action: ['#3BE0BE', '#14B8A6', '#0E9FB5'] as const,
+  onAction: '#FFFFFF',
 
   // texte
   text: '#1E2533',

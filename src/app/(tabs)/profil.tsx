@@ -133,6 +133,7 @@ export default function Profil() {
       {don}
       {liens}
       <View style={{ gap: space.md, marginTop: space.xl }}>
+        <GlassButton label="Mes alertes de recherche" onPress={() => router.push('/alertes')} />
         {estAdmin ? <GradientButton label="Modération des signalements" onPress={() => router.push('/moderation')} /> : null}
         {bloques.length ? (
           <GlassButton label={`Débloquer ${bloques.length} membre${bloques.length > 1 ? 's' : ''}`}

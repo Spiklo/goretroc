@@ -7,7 +7,7 @@ import { FormulaireAnnonce, ValeursAnnonce } from '@/components/FormulaireAnnonc
 import { publierAnnonce, TypeAnnonce } from '@/data/annonces';
 import { useSession } from '@/state/session';
 
-const VIDE: ValeursAnnonce = { titre: '', description: '', categorie: 'Maison', type: 'Echange', recherche: '', ville: '', codePostal: '' };
+const VIDE: ValeursAnnonce = { titre: '', description: '', categorie: 'Maison', type: 'Echange', recherche: '', ville: '', codePostal: '', etat: null };
 
 export default function Deposer() {
   const { profil, session, doitRejoindre } = useSession();

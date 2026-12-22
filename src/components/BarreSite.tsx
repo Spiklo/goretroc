@@ -23,7 +23,7 @@ export function BarreSite() {
   useEffect(() => { if (typeof params.q === 'string') setSaisie(params.q); }, [params.q]);
 
   const chercher = () => router.navigate({ pathname: '/', params: { q: saisie.trim(), categorie: typeof params.categorie === 'string' ? params.categorie : '' } });
-  const lien = (icone: Icone, iconeActive: Icone, label: string, cible: '/messages' | '/favoris' | '/profil') => {
+  const lien = (icone: Icone, iconeActive: Icone, label: string, cible: '/messages' | '/favoris' | '/profil' | '/alertes') => {
     const actif = chemin === cible;
     return (
       <Pressable key={cible} onPress={() => router.navigate(cible)} style={styles.lien} accessibilityRole="link">
@@ -43,8 +43,8 @@ export function BarreSite() {
         </Pressable>
 
         <Pressable onPress={() => router.navigate('/deposer')} accessibilityRole="button">
-          <LinearGradient colors={colors.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.deposer}>
-            <Ionicons name="add-circle-outline" size={18} color={colors.onIce} />
+          <LinearGradient colors={colors.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.deposer}>
+            <Ionicons name="add-circle-outline" size={18} color={colors.onAction} />
             <Text style={styles.deposerTexte}>Déposer une annonce</Text>
           </LinearGradient>
         </Pressable>
@@ -59,6 +59,7 @@ export function BarreSite() {
 
         <View style={styles.liens}>
           {lien('chatbubbles-outline', 'chatbubbles', 'Messages', '/messages')}
+          {lien('notifications-outline', 'notifications', 'Alertes', '/alertes')}
           {lien('heart-outline', 'heart', 'Favoris', '/favoris')}
           {session ? lien('person-circle-outline', 'person-circle', 'Mon compte', '/profil') : (
             <Pressable onPress={() => router.push('/connexion')} style={styles.lien} accessibilityRole="button">
@@ -91,16 +92,16 @@ const styles = StyleSheet.create({
   marque: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logo: { width: 38, height: 38, borderRadius: 10 },
   nom: { fontSize: 20, fontWeight: '800', letterSpacing: 1.5, color: colors.text },
-  deposer: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, height: 40, borderRadius: radius.sm, borderWidth: 1.5, borderColor: '#FFFFFF', borderBottomColor: colors.glassEdgeDark },
-  deposerTexte: { fontSize: 14, fontWeight: '800', color: colors.onIce },
+  deposer: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, height: 40, borderRadius: radius.sm, shadowColor: '#0E9F8E', shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
+  deposerTexte: { fontSize: 14, fontWeight: '800', color: colors.onAction },
   recherche: { flex: 1, flexDirection: 'row', alignItems: 'center', height: 42, borderRadius: radius.sm, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: colors.glassEdgeDark, paddingLeft: 14, paddingRight: 4 },
   input: { flex: 1, fontSize: 15, color: colors.text, height: '100%' },
-  loupe: { width: 34, height: 34, borderRadius: 9, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  loupe: { width: 34, height: 34, borderRadius: 9, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
   liens: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   lien: { alignItems: 'center', minWidth: 64 },
   lienTexte: { fontSize: 12, fontWeight: '600', color: colors.textSoft, marginTop: 2 },
   cats: { width: '100%', maxWidth: LARGEUR_SITE, alignSelf: 'center' },
   catsContenu: { paddingHorizontal: space.xl, gap: space.xl, paddingBottom: 10 },
   cat: { fontSize: 14, fontWeight: '600', color: colors.textSoft, paddingVertical: 4 },
-  catActive: { color: colors.accentDark, fontWeight: '800', textDecorationLine: 'underline' },
+  catActive: { color: colors.mintDark, fontWeight: '800', textDecorationLine: 'underline' },
 });

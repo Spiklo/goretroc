@@ -20,7 +20,7 @@ export default function TabsLayoutWeb() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.accentDark,
+        tabBarActiveTintColor: colors.mintDark,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
         tabBarStyle: large ? { display: 'none' } : {

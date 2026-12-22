@@ -8,7 +8,11 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { LARGEUR_SITE, useEcranLarge } from '@/lib/ecranLarge';
 import { ouvrirDon } from '@/lib/dons';
 import { AuroraBackground, GlassButton, GlassCard, GradientButton } from '@/components/Glass';
-import { GrilleAnnonces } from '@/components/AnnonceCard';
+import { GrilleAnnonces, RangeeAnnonces } from '@/components/AnnonceCard';
+import { annoncesParIds } from '@/data/annonces';
+import { creerAlerte, listerAlertes, nouveautes } from '@/data/alertes';
+import { lireVus } from '@/lib/vus';
+import { useSession } from '@/state/session';
 import { Annonce, CATEGORIES, Categorie, distanceKm, maPosition, PAR_PAGE, rechercherAnnonces, TYPES, TypeAnnonce } from '@/data/annonces';
 import { messageErreur } from '@/lib/supabase';
 import { useBlocages } from '@/state/blocages';
@@ -36,7 +40,14 @@ export default function Accueil() {
   const demande = useRef(0);
   const large = useEcranLarge();
   // la barre du haut du site envoie la recherche et la catégorie dans l'adresse
-  const params = useLocalSearchParams<{ q?: string; categorie?: string }>();
+  const params = useLocalSearchParams<{ q?: string; categorie?: string; type?: string }>();
+  const { profil } = useSession();
+  const [vus, setVus] = useState<Annonce[]>([]);
+  const [nbNouveautes, setNbNouveautes] = useState(0);
+  const [creationAlerte, setCreationAlerte] = useState(false);
+  useEffect(() => {
+    if (typeof params.type === 'string') setTypeF(TYPES.some((t) => t.cle === params.type) ? (params.type as TypeAnnonce) : null);
+  }, [params.type]);
   useEffect(() => { if (typeof params.q === 'string') { setSaisie(params.q); setRecherche(params.q); } }, [params.q]);
   useEffect(() => {
     if (typeof params.categorie === 'string') setCategorie(CATEGORIES.includes(params.categorie as Categorie) ? (params.categorie as Categorie) : null);
@@ -67,6 +78,29 @@ export default function Accueil() {
   const premier = useRef(true);
   useFocusEffect(useCallback(() => { if (premier.current) { premier.current = false; return; } charger(0); }, [charger]));
 
+  // « Vus récemment » (gardés sur l'appareil) et nouveautés des alertes, à chaque retour sur l'accueil
+  useFocusEffect(useCallback(() => {
+    lireVus().then(async (ids) => {
+      const liste = await annoncesParIds(ids.slice(0, 12));
+      setVus(ids.map((i) => liste.find((a) => a.id === i)).filter((a): a is Annonce => !!a));
+    }).catch(() => {});
+    if (!profil) { setNbNouveautes(0); return; }
+    listerAlertes().then(async (al) => {
+      const nb = await Promise.all(al.map((a) => nouveautes(a, profil.id).then((r) => r.length).catch(() => 0)));
+      setNbNouveautes(nb.reduce((x, y) => x + y, 0));
+    }).catch(() => {});
+  }, [profil]));
+
+  async function nouvelleAlerte() {
+    if (!profil) { router.push('/connexion'); return; }
+    setCreationAlerte(true);
+    try {
+      const label = await creerAlerte({ q: recherche, categorie, type: typeF, position, rayonKm: rayon });
+      alerte('Alerte créée', `Tu verras les nouvelles annonces « ${label} » dans Mes alertes.`);
+    } catch (e) { alerte('Alerte impossible', messageErreur(e)); }
+    finally { setCreationAlerte(false); }
+  }
+
   async function autourDeMoi(km: number | null) {
     if (km == null) { setRayon(null); return; }
     if (!position) {
@@ -95,9 +129,9 @@ export default function Accueil() {
   const puce = (actif: boolean, label: string, onPress: () => void) => (
     <Pressable key={label} onPress={onPress} accessibilityState={{ selected: actif }}>
       {actif ? (
-        <LinearGradient colors={colors.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.chip, styles.chipActif]}>
-          <Text style={[styles.chipTexte, { color: colors.onIce, fontWeight: '800' }]}>{label}</Text>
-        </LinearGradient>
+        <View style={[styles.chip, styles.chipActif]}>
+          <Text style={[styles.chipTexte, { color: colors.mintDark, fontWeight: '800' }]}>{label}</Text>
+        </View>
       ) : (
         <View style={[styles.chip, styles.chipVerre]}><Text style={styles.chipTexte}>{label}</Text></View>
       )}
@@ -135,6 +169,14 @@ export default function Accueil() {
             </View>
           </GlassCard>
 
+          {nbNouveautes > 0 ? (
+            <Pressable onPress={() => router.push('/alertes')} style={styles.bandeau} accessibilityRole="button">
+              <Ionicons name="notifications" size={20} color={colors.onAction} />
+              <Text style={styles.bandeauTexte}>{nbNouveautes >= 30 ? '30+' : nbNouveautes} nouvelle{nbNouveautes > 1 ? 's' : ''} annonce{nbNouveautes > 1 ? 's' : ''} pour tes alertes</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.onAction} />
+            </Pressable>
+          ) : null}
+
           <Decouvrir onAction={decouvrir} />
 
           {!large ? <View style={styles.recherche}>
@@ -160,6 +202,15 @@ export default function Accueil() {
             {puce(rayon === null, 'Partout', () => autourDeMoi(null))}
             {RAYONS.map((k) => puce(rayon === k, `${k} km`, () => autourDeMoi(k)))}
           </ScrollView>
+
+          {!recherche && !categorie && !typeF && !rayon ? <View style={{ marginTop: -space.md, marginBottom: space.xl }}><RangeeAnnonces titre="Vus récemment" annonces={vus} /></View> : null}
+
+          {recherche || categorie || typeF || rayon ? (
+            <Pressable onPress={nouvelleAlerte} disabled={creationAlerte} style={styles.boutonAlerte} accessibilityRole="button">
+              {creationAlerte ? <ActivityIndicator size="small" color={colors.mintDark} /> : <Ionicons name="notifications-outline" size={18} color={colors.mintDark} />}
+              <Text style={styles.boutonAlerteTexte}>Créer une alerte pour cette recherche</Text>
+            </Pressable>
+          ) : null}
 
           <Text style={type.caption}>{rayon ? `À MOINS DE ${rayon} KM` : 'À DEUX PAS DE VOUS'}</Text>
           <Text style={[type.title, { marginBottom: space.md }]}>{categorie ? categorie : recherche ? `Résultats pour « ${recherche} »` : 'À découvrir'}</Text>
@@ -209,6 +260,10 @@ export default function Accueil() {
 const styles = StyleSheet.create({
   content: { padding: space.xl, paddingBottom: 140 },
   contentLarge: { width: '100%', maxWidth: LARGEUR_SITE, alignSelf: 'center', paddingTop: space.xl, paddingBottom: space.xl },
+  bandeau: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.mint, borderRadius: radius.lg, paddingHorizontal: space.lg, paddingVertical: 14, marginBottom: space.xl },
+  bandeauTexte: { flex: 1, color: colors.onAction, fontSize: 15, fontWeight: '800' },
+  boutonAlerte: { flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'flex-start', backgroundColor: colors.mintSoft, borderWidth: 1.5, borderColor: colors.mint, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: 10, marginBottom: space.xl },
+  boutonAlerteTexte: { fontSize: 14, fontWeight: '800', color: colors.mintDark },
   heroLarge: { flexDirection: 'row', alignItems: 'center', gap: space.xl },
   pied: { marginTop: space.xxl, paddingTop: space.xl, borderTopWidth: 1, borderTopColor: colors.glassEdgeDark, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.md },
   piedMarque: { fontSize: 13, fontWeight: '700', color: colors.textSoft },
@@ -231,7 +286,7 @@ const styles = StyleSheet.create({
   don: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: space.xl, paddingVertical: 12 },
   donTexte: { fontSize: 14, fontWeight: '700', color: colors.textSoft, textDecorationLine: 'underline' },
   chip: { borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
-  chipActif: { borderWidth: 1.5, borderColor: '#FFFFFF', borderBottomColor: colors.glassEdgeDark, shadowColor: colors.glassShadow, shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  chipActif: { backgroundColor: colors.mintSoft, borderWidth: 1.5, borderColor: colors.mint, shadowColor: colors.glassShadow, shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
   chipVerre: { backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' },
   chipTexte: { fontSize: 13, fontWeight: '600', color: colors.textSoft },
 });

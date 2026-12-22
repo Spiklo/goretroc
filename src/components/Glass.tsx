@@ -17,6 +17,8 @@ export function AuroraBackground({ children }: { children?: ReactNode }) {
       <View style={[styles.halo, { top: -140, left: -110, backgroundColor: colors.auroraMint, opacity: 0.85 }]} />
       <View style={[styles.halo, { top: 260, right: -170, backgroundColor: colors.auroraSky, opacity: 0.7 }]} />
       <View style={[styles.halo, { bottom: -180, left: -40, backgroundColor: colors.auroraLilac, opacity: 0.55 }]} />
+      {/* lueur menthe, la touche « aurore » */}
+      <View style={[styles.halo, { top: 40, right: -120, width: 300, height: 300, backgroundColor: '#9FEEDD', opacity: 0.35 }]} />
       {/* traînées de lumière, comme sur le verre de l'icône */}
       <LinearGradient
         colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.55)', 'rgba(255,255,255,0)']}
@@ -65,14 +67,14 @@ export function GlassCard({
   );
 }
 
-/** Bouton principal en glace claire, texte ardoise. */
+/** Bouton principal : dégradé menthe aurore, texte blanc, reflet de verre. */
 export function GradientButton({ label, onPress }: { label: string; onPress?: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [{ transform: [{ scale: pressed ? 0.97 : 1 }] }]}>
-      <LinearGradient colors={colors.gradient} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={styles.gradientBtn}>
+      <LinearGradient colors={colors.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.gradientBtn}>
         <LinearGradient
           pointerEvents="none"
-          colors={['rgba(255,255,255,1)', 'rgba(255,255,255,0)']}
+          colors={['rgba(255,255,255,0.45)', 'rgba(255,255,255,0)']}
           style={styles.btnReflet}
         />
         <Text style={styles.gradientLabel}>{label}</Text>
@@ -114,12 +116,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'hidden',
     borderWidth: 2,
-    borderColor: '#FFFFFF',
-    borderBottomColor: 'rgba(92,102,122,0.35)',
-    ...shadow,
+    borderColor: 'rgba(255,255,255,0.7)',
+    borderBottomColor: 'rgba(11,127,115,0.5)',
+    shadowColor: '#0E9F8E', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6,
   },
   btnReflet: { position: 'absolute', top: 0, left: 0, right: 0, height: '50%' },
-  gradientLabel: { color: colors.onIce, fontSize: 16, fontWeight: '800', textAlign: 'center', letterSpacing: 0.2 },
+  gradientLabel: { color: colors.onAction, fontSize: 16, fontWeight: '800', textAlign: 'center', letterSpacing: 0.2 },
   glassBtn: {
     borderRadius: radius.pill,
     paddingVertical: 14,

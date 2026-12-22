@@ -40,7 +40,7 @@ export default function Modifier() {
         <FormulaireAnnonce
           initial={{
             titre: annonce.titre, description: annonce.description, categorie: annonce.categorie, type: annonce.type,
-            recherche: annonce.recherche ?? '', ville: annonce.ville, codePostal: annonce.codePostal ?? '',
+            recherche: annonce.recherche ?? '', ville: annonce.ville, codePostal: annonce.codePostal ?? '', etat: annonce.etat,
           }}
           photosExistantes={annonce.photos}
           libelle="Enregistrer les modifications"

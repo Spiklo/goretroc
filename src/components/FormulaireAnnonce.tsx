@@ -5,7 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { GlassCard, GradientButton } from './Glass';
 import { Champ, Erreur, Segment } from './Formulaire';
-import { CATEGORIES, Categorie, NouvelleAnnonce, PhotoChoisie, preparerPhoto, TYPES, TypeAnnonce } from '@/data/annonces';
+import { CATEGORIES, Categorie, Etat, ETATS, NouvelleAnnonce, PhotoChoisie, preparerPhoto, TYPES, TypeAnnonce } from '@/data/annonces';
 import { messageErreur } from '@/lib/supabase';
 import { colors, radius, space, type } from '@/theme';
 
@@ -112,6 +112,20 @@ export function FormulaireAnnonce({
       <Text style={styles.label}>Description</Text>
       <TextInput value={v.description} onChangeText={(t) => maj('description', t)} multiline maxLength={2000}
         placeholder="État, taille, disponibilité…" placeholderTextColor={colors.textMuted} style={styles.zone} accessibilityLabel="Description" />
+
+      {v.type === 'Echange' || v.type === 'Don' ? (
+        <>
+          <Text style={styles.label}>État de l’objet (facultatif)</Text>
+          <View style={styles.categories}>
+            {ETATS.map((e) => (
+              <Pressable key={e} onPress={() => maj('etat', v.etat === e ? null : (e as Etat))} style={[styles.cat, v.etat === e && styles.catActive]}
+                accessibilityState={{ selected: v.etat === e }}>
+                <Text style={[styles.catTexte, v.etat === e && { color: colors.text, fontWeight: '700' }]}>{e}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </>
+      ) : null}
 
       {v.type === 'Echange' ? (
         <Champ label="En échange, je cherche (facultatif)" value={v.recherche} onChangeText={(t) => maj('recherche', t)}

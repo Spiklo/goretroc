@@ -9,13 +9,17 @@ import { PHOTO_BUCKET, supabase } from '@/lib/supabase';
 export const CATEGORIES = ['Maison', 'Électronique', 'Vêtements', 'Jardin', 'Sport', 'Loisirs', 'Véhicules', 'Services', 'Autres'] as const;
 export type Categorie = (typeof CATEGORIES)[number];
 
-// En base : « Echange » sans accent (comme Échangeo), « Don », « Service »
-export type TypeAnnonce = 'Echange' | 'Don' | 'Service';
+// En base : « Echange » sans accent (comme Échangeo), « Don », « Service », « Recherche » (Je cherche)
+export type TypeAnnonce = 'Echange' | 'Don' | 'Service' | 'Recherche';
 export const TYPES: { cle: TypeAnnonce; label: string; contrepartie: string }[] = [
   { cle: 'Echange', label: 'Échange', contrepartie: 'À échanger' },
   { cle: 'Don', label: 'Don', contrepartie: 'Gratuit' },
   { cle: 'Service', label: 'Service', contrepartie: 'Coup de main' },
+  { cle: 'Recherche', label: 'Je cherche', contrepartie: 'Recherché' },
 ];
+export const ETATS = ['Neuf', 'Très bon état', 'Bon état', 'Usé'] as const;
+export type Etat = (typeof ETATS)[number];
+
 export const labelType = (t: TypeAnnonce) => TYPES.find((x) => x.cle === t)?.label ?? t;
 export const contrepartie = (t: TypeAnnonce) => TYPES.find((x) => x.cle === t)?.contrepartie ?? '';
 
@@ -42,13 +46,14 @@ export type Annonce = {
   photos: string[];
   lat: number | null;
   lng: number | null;
+  etat: Etat | null;
 };
 
-const SELECT = 'id, user_id, title, description, category, ad_type, wanted, city, postal_code, lat, lng, status, created_at, gt_profiles!gt_ads_user_id_fkey(username), gt_ad_photos(url, position)';
+const SELECT = 'id, user_id, title, description, category, ad_type, wanted, city, postal_code, lat, lng, status, created_at, item_condition, gt_profiles!gt_ads_user_id_fkey(username), gt_ad_photos(url, position)';
 
 type Ligne = {
   id: string; user_id: string; title: string; description: string; category: Categorie; ad_type: TypeAnnonce;
-  wanted: string | null; city: string; postal_code: string | null; lat: number | null; lng: number | null; status: Annonce['statut']; created_at: string;
+  wanted: string | null; city: string; postal_code: string | null; lat: number | null; lng: number | null; status: Annonce['statut']; created_at: string; item_condition: Etat | null;
   gt_profiles: { username: string } | { username: string }[] | null;
   gt_ad_photos: { url: string; position: number }[] | null;
 };
@@ -60,7 +65,7 @@ function versAnnonce(r: Ligne): Annonce {
     recherche: r.wanted, ville: r.city, codePostal: r.postal_code, statut: r.status, creeLe: r.created_at,
     auteur: prof?.username ?? 'Membre GORETROC',
     photos: [...(r.gt_ad_photos ?? [])].sort((a, b) => a.position - b.position).map((p) => p.url),
-    lat: r.lat, lng: r.lng,
+    lat: r.lat, lng: r.lng, etat: r.item_condition ?? null,
   };
 }
 
@@ -179,7 +184,7 @@ export type PhotoChoisie = { uri: string; base64: string; mimeType: string };
 
 export type NouvelleAnnonce = {
   titre: string; description: string; categorie: Categorie; type: TypeAnnonce;
-  recherche: string; ville: string; codePostal: string; photos: PhotoChoisie[];
+  recherche: string; ville: string; codePostal: string; photos: PhotoChoisie[]; etat: Etat | null;
 };
 
 export async function publierAnnonce(uid: string, a: NouvelleAnnonce): Promise<string> {
@@ -195,6 +200,7 @@ export async function publierAnnonce(uid: string, a: NouvelleAnnonce): Promise<s
     wanted: a.type === 'Echange' && a.recherche.trim() ? a.recherche.trim() : null,
     city: a.ville.trim(),
     postal_code: a.codePostal.trim() || null,
+    item_condition: a.type === 'Service' || a.type === 'Recherche' ? null : a.etat,
   }).select('id').single();
   if (error) throw error;
   const adId = data.id as string;
@@ -239,6 +245,7 @@ export async function modifierAnnonce(
     wanted: a.type === 'Echange' && a.recherche.trim() ? a.recherche.trim() : null,
     city: a.ville.trim(), postal_code: a.codePostal.trim() || null,
     lat: coord?.lat ?? null, lng: coord?.lng ?? null,
+    item_condition: a.type === 'Service' || a.type === 'Recherche' ? null : a.etat,
   }).eq('id', adId);
   if (error) throw error;
   if (photosRetirees.length) {
@@ -257,4 +264,30 @@ export async function supprimerAnnonce(uid: string, adId: string) {
   if (chemins.length) await supabase.storage.from(PHOTO_BUCKET).remove(chemins);
   const { error } = await supabase.from('gt_ads').delete().eq('id', adId);
   if (error) throw error;
+}
+
+/** Les autres annonces actives d'un membre (fiche annonce). */
+export async function annoncesDuMembre(uid: string, sauf: string): Promise<Annonce[]> {
+  const { data, error } = await supabase.from('gt_ads').select(SELECT)
+    .eq('user_id', uid).eq('status', 'active').neq('id', sauf).order('created_at', { ascending: false }).limit(12);
+  if (error) throw error;
+  return (data as unknown as Ligne[]).map(versAnnonce);
+}
+
+/** Annonces de la même catégorie (« Ces annonces peuvent vous intéresser »). */
+export async function annoncesSimilaires(a: Annonce): Promise<Annonce[]> {
+  const { data, error } = await supabase.from('gt_ads').select(SELECT)
+    .eq('category', a.categorie).eq('status', 'active').neq('id', a.id).neq('user_id', a.user_id)
+    .order('created_at', { ascending: false }).limit(12);
+  if (error) throw error;
+  return (data as unknown as Ligne[]).map(versAnnonce);
+}
+
+/** Infos publiques du membre : date d'inscription et nombre d'annonces actives. */
+export async function infosMembre(uid: string): Promise<{ depuis: string | null; nbAnnonces: number }> {
+  const [p, n] = await Promise.all([
+    supabase.from('gt_profiles').select('created_at').eq('id', uid).maybeSingle(),
+    supabase.from('gt_ads').select('id', { count: 'exact', head: true }).eq('user_id', uid).eq('status', 'active'),
+  ]);
+  return { depuis: (p.data as { created_at: string } | null)?.created_at ?? null, nbAnnonces: n.count ?? 0 };
 }
