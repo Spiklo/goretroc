@@ -1,0 +1,1 @@
+__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),Object.defineProperty(e,"default",{enumerable:!0,get:function(){return o}});var t=r(d[0]),n=r(d[1]),u=r(d[2]);function o(){return(0,u.jsx)(t.PageLegale,{surtitre:"GORETROC",titre:"Conditions g\xe9n\xe9rales",sections:n.CGU})}},777,[842,843,6]);
