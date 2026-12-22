@@ -15,7 +15,7 @@ import { creerAlerte, listerAlertes, nouveautes } from '@/data/alertes';
 import { lireVus } from '@/lib/vus';
 import { useSession } from '@/state/session';
 import { Annonce, CATEGORIES, Categorie, distanceKm, maPosition, PAR_PAGE, rechercherAnnonces, TYPES, TypeAnnonce } from '@/data/annonces';
-import { messageErreur } from '@/lib/supabase';
+import { messageErreur, supabase } from '@/lib/supabase';
 import { useBlocages } from '@/state/blocages';
 import { ActionDecouvrir, Decouvrir } from '@/components/Decouvrir';
 import { colors, radius, space, type } from '@/theme';
@@ -42,7 +42,8 @@ export default function Accueil() {
   const large = useEcranLarge();
   // la barre du haut du site envoie la recherche et la catégorie dans l'adresse
   const params = useLocalSearchParams<{ q?: string; categorie?: string; type?: string }>();
-  const { profil } = useSession();
+  const { profil, estAdmin } = useSession();
+  const [nbSignalements, setNbSignalements] = useState(0);
   const [vus, setVus] = useState<Annonce[]>([]);
   const [nbNouveautes, setNbNouveautes] = useState(0);
   const [creationAlerte, setCreationAlerte] = useState(false);
@@ -85,12 +86,15 @@ export default function Accueil() {
       const liste = await annoncesParIds(ids.slice(0, 12));
       setVus(ids.map((i) => liste.find((a) => a.id === i)).filter((a): a is Annonce => !!a));
     }).catch(() => {});
+    if (estAdmin) {
+      supabase.rpc('gt_admin_signalements').then(({ data }) => setNbSignalements(Array.isArray(data) ? data.length : 0));
+    } else setNbSignalements(0);
     if (!profil) { setNbNouveautes(0); return; }
     listerAlertes().then(async (al) => {
       const nb = await Promise.all(al.map((a) => nouveautes(a, profil.id).then((r) => r.length).catch(() => 0)));
       setNbNouveautes(nb.reduce((x, y) => x + y, 0));
     }).catch(() => {});
-  }, [profil]));
+  }, [profil, estAdmin]));
 
   async function nouvelleAlerte() {
     if (!profil) { router.push('/connexion'); return; }
@@ -169,6 +173,14 @@ export default function Accueil() {
               {!large ? <GradientButton label="Déposer une annonce" onPress={() => router.push('/deposer')} /> : null}
             </View>
           </GlassCard>
+
+          {nbSignalements > 0 ? (
+            <Pressable onPress={() => router.push('/moderation')} style={[styles.bandeau, { backgroundColor: colors.danger }]} accessibilityRole="button">
+              <Ionicons name="flag" size={20} color={colors.onAction} />
+              <Text style={styles.bandeauTexte}>{nbSignalements} signalement{nbSignalements > 1 ? 's' : ''} à examiner</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.onAction} />
+            </Pressable>
+          ) : null}
 
           {nbNouveautes > 0 ? (
             <Pressable onPress={() => router.push('/alertes')} style={styles.bandeau} accessibilityRole="button">
