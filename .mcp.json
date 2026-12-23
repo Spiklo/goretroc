@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.88",
+        "--headless",
+        "--isolated",
+        "--executable-path",
+        "${CHROME_PATH:-/usr/bin/google-chrome}"
+      ]
+    },
+    "supabase-lecture": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=yyxhxwtreuqegoohfywz&read_only=true&features=database,docs"
+    }
+  }
+}
