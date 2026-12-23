@@ -6,3 +6,22 @@ ios/
 android/
 *.log
 .env*
+
+# Secrets : ne jamais publier
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+credentials.json
+
+# Atelier Claude Code
+.claude/settings.local.json
+CLAUDE.local.md
+.playwright-mcp/
+__pycache__/
