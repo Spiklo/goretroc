@@ -9,7 +9,7 @@ argument-hint: "[écran ou fonction à tester]"
 À tester : $ARGUMENTS
 
 1. **Lister les cas** : le cas normal, le champ vide, la saisie trop longue ou étrange, l'erreur du serveur, le petit écran.
-2. **Contrôler l'app** (branche `app-iphone`) : `npm install --no-package-lock` (`npm ci` échoue tant que `package-lock.json` est incomplet), puis `npm run typecheck`, puis `npx expo export -p web`. Noter ce qui échouait déjà avant le changement.
+2. **Contrôler l'app** (branche `app-iphone`) : `npm install` suivi de `git checkout package-lock.json` (`npm ci` échoue tant que ce fichier est incomplet), puis `npm run typecheck`, puis `npx expo export -p web`. Noter ce qui échouait déjà avant le changement.
 3. **Regarder l'écran** avec Playwright quand c'est possible, à la taille d'un téléphone : servir le dossier `dist` puis ouvrir la page. Si la session ne peut pas joindre Supabase, les annonces ne se chargent pas : le dire, ce n'est pas une panne de l'app.
 4. **Prouver que le contrôle sert** : vérifier que le défaut était visible avant la correction.
 
