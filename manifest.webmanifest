@@ -12,8 +12,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#070b09",
-  "theme_color": "#070b09",
+  "background_color": "#F4F6FC",
+  "theme_color": "#FFC629",
   "categories": [
     "social",
     "lifestyle"
@@ -32,7 +32,7 @@
       "purpose": "any"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -1,9 +1,10 @@
 /* GORETROC — service worker PWA. Les pages et scripts sont revalidés auprès du serveur. */
-const CACHE_NAME = "goretroc-pwa-20261221-3";
+const CACHE_NAME = "goretroc-pwa-20261224-1";
 const STATIC_ASSETS = [
-  "./styles.css",
+  "./styles.css?v=20261224-1",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
+  "./icons/logo-192.png",
   "./icons/icon-512.png",
   "./icons/goretroc-icon-master.png"
 ];
