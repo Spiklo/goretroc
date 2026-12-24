@@ -5,21 +5,8 @@ import { Ecran, EnTete } from '@/components/Ecran';
 import { GlassCard, GradientButton } from '@/components/Glass';
 import { Erreur, Segment } from '@/components/Formulaire';
 import { TYPES, TypeAnnonce } from '@/data/annonces';
+import { preparer } from '@/lib/redaction';
 import { colors, radius, space, type } from '@/theme';
-
-/** Prépare titre et description à partir d'une phrase, puis ouvre le formulaire pré-rempli. */
-function preparer(idee: string, t: TypeAnnonce) {
-  const propre = idee.trim().replace(/\s+/g, ' ');
-  const sansDebut = propre.replace(/^(je\s+(donne|propose|échange|echange|cherche)\s+)/i, '');
-  const titre = (sansDebut.charAt(0).toUpperCase() + sansDebut.slice(1)).replace(/[.!]+$/, '').slice(0, 60);
-  const fin = t === 'Don'
-    ? 'À donner gratuitement, à venir récupérer.'
-    : t === 'Service'
-      ? 'Je propose ce coup de main en échange d’un service ou d’un objet.'
-      : 'Je l’échange volontiers contre un objet ou un service : faites-moi une proposition.';
-  const description = `${propre.charAt(0).toUpperCase() + propre.slice(1).replace(/[.!]*$/, '.')} En bon état. ${fin} Contactez-moi par la messagerie GORETROC.`;
-  return { titre, description: description.slice(0, 2000) };
-}
 
 export default function AideRedaction() {
   const [idee, setIdee] = useState('');

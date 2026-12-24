@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { filtresAlerte } from '@/lib/ouvertureAlerte';
 import { Annonce, Categorie, rechercherAnnonces, TypeAnnonce } from './annonces';
 
 export type Alerte = {
@@ -39,9 +40,6 @@ export async function marquerVue(id: string) {
 
 /** Nouvelles annonces publiées depuis la dernière consultation de l'alerte (hors annonces du membre). */
 export async function nouveautes(a: Alerte, moi: string): Promise<Annonce[]> {
-  const res = await rechercherAnnonces({
-    q: a.q, categorie: a.categorie, type: a.type,
-    position: a.lat != null && a.lng != null ? { lat: a.lat, lng: a.lng } : null, rayonKm: a.rayonKm,
-  }, 0);
+  const res = await rechercherAnnonces(filtresAlerte(a), 0);
   return res.filter((x) => x.creeLe > a.vueLe && x.user_id !== moi);
 }

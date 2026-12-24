@@ -12,6 +12,7 @@ import { GrilleAnnonces, RangeeAnnonces } from '@/components/AnnonceCard';
 import { Tendances } from '@/components/Tendances';
 import { annoncesParIds } from '@/data/annonces';
 import { creerAlerte, listerAlertes, nouveautes } from '@/data/alertes';
+import { filtresAlerte } from '@/lib/ouvertureAlerte';
 import { lireVus } from '@/lib/vus';
 import { useSession } from '@/state/session';
 import { Annonce, CATEGORIES, Categorie, distanceKm, maPosition, PAR_PAGE, rechercherAnnonces, TYPES, TypeAnnonce } from '@/data/annonces';
@@ -37,11 +38,19 @@ export default function Accueil() {
   const [recherche, setRecherche] = useState('');
   const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
   const [rayon, setRayon] = useState<number | null>(null);
+  // centre de l'alerte ouverte : gardé à part de la vraie position, que « Autour de moi » continue d'utiliser
+  const [centreAlerte, setCentreAlerte] = useState<{ lat: number; lng: number } | null>(null);
+  const centre = centreAlerte ?? position;
   const [localise, setLocalise] = useState(false);
   const demande = useRef(0);
   const large = useEcranLarge();
   // la barre du haut du site envoie la recherche et la catégorie dans l'adresse
-  const params = useLocalSearchParams<{ q?: string; categorie?: string; type?: string }>();
+  const params = useLocalSearchParams<{ q?: string; categorie?: string; type?: string; alerte?: string; ouverture?: string }>();
+  // une alerte à ouvrir : on attend son rayon avant de chercher, pour ne pas afficher toute la France
+  const idAlerte = typeof params.alerte === 'string' ? params.alerte : '';
+  const cleAlerte = idAlerte ? `${idAlerte}-${params.ouverture ?? ''}` : '';
+  const [alerteAppliquee, setAlerteAppliquee] = useState('');
+  const attendAlerte = cleAlerte !== '' && cleAlerte !== alerteAppliquee;
   const { profil, estAdmin } = useSession();
   const [nbSignalements, setNbSignalements] = useState(0);
   const [vus, setVus] = useState<Annonce[]>([]);
@@ -54,16 +63,37 @@ export default function Accueil() {
   useEffect(() => {
     if (typeof params.categorie === 'string') setCategorie(CATEGORIES.includes(params.categorie as Categorie) ? (params.categorie as Categorie) : null);
   }, [params.categorie]);
+  useEffect(() => {
+    if (!attendAlerte) return;
+    let annule = false;
+    demande.current++; // une recherche lancée avant l'ouverture ne doit plus s'afficher
+    setChargement(true);
+    listerAlertes().then((liste) => {
+      if (annule) return;
+      const trouvee = liste.find((x) => x.id === idAlerte);
+      if (!trouvee) throw new Error('Cette alerte n’existe plus.');
+      const f = filtresAlerte(trouvee);
+      setSaisie(f.q ?? ''); setRecherche(f.q ?? '');
+      setCategorie(f.categorie); setTypeF(f.type);
+      setCentreAlerte(f.position); setRayon(f.rayonKm);
+    }).catch((e) => {
+      if (annule) return;
+      setCentreAlerte(null); setRayon(null);
+      alerte('Alerte', `Impossible de retrouver la zone de cette alerte : les résultats viennent de partout. ${messageErreur(e)}`);
+    }).finally(() => { if (!annule) setAlerteAppliquee(cleAlerte); });
+    return () => { annule = true; };
+  }, [attendAlerte, cleAlerte, idAlerte]);
 
   // la recherche part 0,4 s après la dernière lettre tapée
   useEffect(() => { const t = setTimeout(() => setRecherche(saisie), 400); return () => clearTimeout(t); }, [saisie]);
 
   const charger = useCallback(async (p: number) => {
+    if (attendAlerte) return;
     const n = ++demande.current;
     if (p > 0) setSuite(true);
     try {
       setErreur('');
-      const res = await rechercherAnnonces({ q: recherche, type: typeF, categorie, position, rayonKm: rayon }, p);
+      const res = await rechercherAnnonces({ q: recherche, type: typeF, categorie, position: centre, rayonKm: rayon }, p);
       if (n !== demande.current) return; // une recherche plus récente est en cours
       setAnnonces((prev) => (p === 0 ? res : [...prev, ...res]));
       setPage(p);
@@ -73,7 +103,7 @@ export default function Accueil() {
     } finally {
       if (n === demande.current) { setChargement(false); setRafraichit(false); setSuite(false); }
     }
-  }, [recherche, typeF, categorie, position, rayon]);
+  }, [recherche, typeF, categorie, centre, rayon, attendAlerte]);
 
   useEffect(() => { charger(0); }, [charger]);
   // retour sur l'onglet (ex. après une publication) : on rafraîchit
@@ -100,14 +130,14 @@ export default function Accueil() {
     if (!profil) { router.push('/connexion'); return; }
     setCreationAlerte(true);
     try {
-      const label = await creerAlerte({ q: recherche, categorie, type: typeF, position, rayonKm: rayon });
+      const label = await creerAlerte({ q: recherche, categorie, type: typeF, position: centre, rayonKm: rayon });
       alerte('Alerte créée', `Tu verras les nouvelles annonces « ${label} » dans Mes alertes.`);
     } catch (e) { alerte('Alerte impossible', messageErreur(e)); }
     finally { setCreationAlerte(false); }
   }
 
   async function autourDeMoi(km: number | null) {
-    if (km == null) { setRayon(null); return; }
+    if (km == null) { setCentreAlerte(null); setRayon(null); return; }
     if (!position) {
       setLocalise(true);
       try {
@@ -117,6 +147,7 @@ export default function Accueil() {
       } catch { alerte('Position', 'Impossible de trouver ta position pour le moment.'); return; }
       finally { setLocalise(false); }
     }
+    setCentreAlerte(null);
     setRayon(km);
   }
 
@@ -129,7 +160,7 @@ export default function Accueil() {
   }
 
   const visibles = annonces.filter((a) => !bloques.includes(a.user_id));
-  const distanceDe = position ? (a: Annonce) => (a.lat != null && a.lng != null ? distanceKm(position, { lat: a.lat, lng: a.lng }) : null) : undefined;
+  const distanceDe = centre ? (a: Annonce) => (a.lat != null && a.lng != null ? distanceKm(centre, { lat: a.lat, lng: a.lng }) : null) : undefined;
 
   const puce = (actif: boolean, label: string, onPress: () => void) => (
     <Pressable key={label} onPress={onPress} accessibilityState={{ selected: actif }}>
@@ -227,10 +258,10 @@ export default function Accueil() {
             </Pressable>
           ) : null}
 
-          <Text style={type.caption}>{rayon ? `À MOINS DE ${rayon} KM` : 'À DEUX PAS DE VOUS'}</Text>
+          <Text style={type.caption}>{rayon ? `À MOINS DE ${rayon} KM${centreAlerte ? ' DU LIEU DE L’ALERTE' : ''}` : 'À DEUX PAS DE VOUS'}</Text>
           <Text style={[type.title, { marginBottom: space.md }]}>{categorie ? categorie : recherche ? `Résultats pour « ${recherche} »` : 'À découvrir'}</Text>
 
-          {chargement ? (
+          {chargement || attendAlerte ? (
             <ActivityIndicator color={colors.accent} style={{ marginTop: space.xl }} />
           ) : erreur ? (
             <GlassCard>
