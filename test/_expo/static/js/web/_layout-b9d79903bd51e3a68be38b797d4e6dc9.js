@@ -25,42 +25,42 @@ __d(function(g,r,i,a,m,e,d){"use strict";var t,n=Object.create,o=Object.definePr
 __d(function(g,r,_i,a,m,e,d){"use strict";var n,t=Object.create,o=Object.defineProperty,u=Object.getOwnPropertyDescriptor,c=Object.getOwnPropertyNames,i=Object.getPrototypeOf,s=Object.prototype.hasOwnProperty,l=(n,t)=>o(n,"name",{value:t,configurable:!0}),f=(n,t,i,l)=>{if(t&&"object"==typeof t||"function"==typeof t)for(let f of c(t))s.call(n,f)||f===i||o(n,f,{get:()=>t[f],enumerable:!(l=u(t,f))||l.enumerable});return n},p=(n,u,c)=>(c=null!=n?t(i(n)):{},f(!u&&n&&n.__esModule?c:o(c,"default",{value:n,enumerable:!0}),n)),O={};((n,t)=>{for(var u in t)o(n,u,{get:t[u],enumerable:!0})})(O,{Presence:()=>M,Root:()=>M}),m.exports=(n=O,f(o({},"__esModule",{value:!0}),n));var N=p(r(d[0])),y=r(d[1]),v=p(r(d[0]));function b(n,t){const[o,u]=v.useState(n),c=v.useRef(o);return[o,v.useCallback(n=>{const o=t[c.current][n];void 0!==o&&(c.current=o,u(o))},[t])]}l(b,"useStateMachine");var M=l(n=>{const{present:t,children:o}=n,u=R(t),c="function"==typeof o?o({present:u.isPresent}):N.Children.only(o),i=A(u.ref,w(c));return"function"==typeof o||u.isPresent?N.cloneElement(c,{ref:i}):null},"Presence"),E={mounted:{UNMOUNT:"unmounted",ANIMATION_OUT:"unmountSuspended"},unmountSuspended:{MOUNT:"mounted",ANIMATION_END:"unmounted"},unmounted:{MOUNT:"mounted"}};function R(n){const[t,o]=N.useState(),u=N.useRef(null),c=N.useRef(n),i=N.useRef("none"),s=N.useRef(void 0),f=n?"mounted":"unmounted",[p,O]=b(f,E);return N.useEffect(()=>{"mounted"===p?(i.current=s.current??P(u.current),s.current=void 0):i.current="none"},[p]),(0,y.useLayoutEffect)(()=>{const t=u.current,o=c.current;if(o!==n){const u=i.current,l=P(t);if(n)s.current=l,O("MOUNT");else if("none"===l||"none"===t?.display)O("UNMOUNT");else{O(o&&u!==l?"ANIMATION_OUT":"UNMOUNT")}c.current=n}},[n,O]),(0,y.useLayoutEffect)(()=>{if(t){let n;const o=t.ownerDocument.defaultView??window,s=l(i=>{const s=P(u.current).includes(CSS.escape(i.animationName));if(i.target===t&&s&&(O("ANIMATION_END"),!c.current)){const u=t.style.animationFillMode;t.style.animationFillMode="forwards",n=o.setTimeout(()=>{"forwards"===t.style.animationFillMode&&(t.style.animationFillMode=u)})}},"handleAnimationEnd"),f=l(n=>{n.target===t&&(i.current=P(u.current))},"handleAnimationStart");return t.addEventListener("animationstart",f),t.addEventListener("animationcancel",s),t.addEventListener("animationend",s),()=>{o.clearTimeout(n),t.removeEventListener("animationstart",f),t.removeEventListener("animationcancel",s),t.removeEventListener("animationend",s)}}O("ANIMATION_END")},[t,O]),{isPresent:["mounted","unmountSuspended"].includes(p),ref:N.useCallback(n=>{if(n){const t=getComputedStyle(n);u.current=t,s.current=P(t)}else u.current=null;o(n)},[])}}function T(n,t){if("function"==typeof n)return n(t);null!=n&&(n.current=t)}function A(...n){const t=N.useRef(n);t.current=n;const o=N.useRef([]);return N.useCallback(n=>{if(null===n){const n=o.current;o.current=[];for(const t of n)T(t,null);return}const u=t.current;o.current=u;let c=!1;const i=u.map(t=>{const o=T(t,n);return c||"function"!=typeof o||(c=!0),o});if(c)return()=>{o.current=[];for(let n=0;n<i.length;n++){const t=i[n];"function"==typeof t?t():T(u[n],null)}}},[])}function P(n){return n?.animationName||"none"}function w(n){let t=Object.getOwnPropertyDescriptor(n.props,"ref")?.get,o=t&&"isReactWarning"in t&&t.isReactWarning;return o?n.ref:(t=Object.getOwnPropertyDescriptor(n,"ref")?.get,o=t&&"isReactWarning"in t&&t.isReactWarning,o?n.props.ref:n.props.ref||n.ref)}l(R,"usePresence"),l(T,"setRef"),l(A,"useStableComposedRefs"),l(P,"getAnimationName"),l(w,"getElementRef")},813,[12,803]);
 __d(function (global, require, _$$_IMPORT_DEFAULT, _$$_IMPORT_ALL, module, exports, dependencyMap) {
   module.exports = Object.assign({
-    "tabContent": "EFtDwW_tabContent",
-    "emptyTabBadge": "EFtDwW_emptyTabBadge",
-    "tabBadge": "EFtDwW_tabBadge",
-    "navigationMenuRoot": "EFtDwW_navigationMenuRoot",
-    "navigationMenuTrigger": "EFtDwW_navigationMenuTrigger",
     "nativeTabsContainer": "EFtDwW_nativeTabsContainer",
-    "tabText": "EFtDwW_tabText"
+    "navigationMenuRoot": "EFtDwW_navigationMenuRoot",
+    "tabBadge": "EFtDwW_tabBadge",
+    "navigationMenuTrigger": "EFtDwW_navigationMenuTrigger",
+    "tabText": "EFtDwW_tabText",
+    "emptyTabBadge": "EFtDwW_emptyTabBadge",
+    "tabContent": "EFtDwW_tabContent"
   }, {
     unstable_styles: {
-      "tabContent": {
+      "nativeTabsContainer": {
         "$$css": true,
-        "_": "EFtDwW_tabContent"
-      },
-      "emptyTabBadge": {
-        "$$css": true,
-        "_": "EFtDwW_emptyTabBadge"
-      },
-      "tabBadge": {
-        "$$css": true,
-        "_": "EFtDwW_tabBadge"
+        "_": "EFtDwW_nativeTabsContainer"
       },
       "navigationMenuRoot": {
         "$$css": true,
         "_": "EFtDwW_navigationMenuRoot"
       },
+      "tabBadge": {
+        "$$css": true,
+        "_": "EFtDwW_tabBadge"
+      },
       "navigationMenuTrigger": {
         "$$css": true,
         "_": "EFtDwW_navigationMenuTrigger"
       },
-      "nativeTabsContainer": {
-        "$$css": true,
-        "_": "EFtDwW_nativeTabsContainer"
-      },
       "tabText": {
         "$$css": true,
         "_": "EFtDwW_tabText"
+      },
+      "emptyTabBadge": {
+        "$$css": true,
+        "_": "EFtDwW_emptyTabBadge"
+      },
+      "tabContent": {
+        "$$css": true,
+        "_": "EFtDwW_tabContent"
       }
     }
   }, {});
