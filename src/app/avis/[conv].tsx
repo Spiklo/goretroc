@@ -54,5 +54,5 @@ export default function LaisserAvis() {
 
 const styles = StyleSheet.create({
   etoiles: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginBottom: space.sm },
-  zone: { minHeight: 100, borderRadius: radius.md, backgroundColor: colors.carte, borderWidth: 1, borderColor: colors.bord, padding: space.md, fontSize: 15, color: colors.text, marginTop: space.lg, textAlignVertical: 'top' },
+  zone: { minHeight: 100, borderRadius: radius.md, backgroundColor: colors.carte, borderWidth: 1, borderColor: colors.bord, padding: space.md, fontSize: 16, color: colors.text, marginTop: space.lg, textAlignVertical: 'top' },
 });
