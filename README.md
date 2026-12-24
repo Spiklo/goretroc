@@ -30,6 +30,8 @@ La migration `007_goretroc_nouvel_accord.sql` doit être appliquée à la base *
 Essai annulé dans `supabase/essais/`, retour en arrière dans `supabase/retour-arriere/`.
 
 ## Étape 3 (faite) : annonces
+- Accueil présenté comme celui d'Échangeo : Rechercher, Découvrir (7 cartes), Catégories, Dernières annonces.
+- « Autour de moi » (`/autour`) : par ville, code postal ou position. La ville est cherchée sur data.geopf.fr (Géoplateforme de l'État, gratuit). « Dons gratuits » (`/dons`) : tous les dons.
 - Accueil branché sur la base : recherche (sans accents), filtres Échange / Don / Service et 9 catégories, actualisation en tirant vers le bas.
 - Déposer : jusqu'à 3 photos (5 Mo max chacune), titre, type, catégorie, description, « je cherche », ville, code postal.
 - Fiche annonce : photos à faire glisser, auteur, favoris, suppression par l'auteur.

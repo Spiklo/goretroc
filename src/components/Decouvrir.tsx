@@ -42,8 +42,7 @@ export function Decouvrir({ onAction }: { onAction: (a: ActionDecouvrir) => void
   const lignes: (typeof tuiles)[] = [];
   for (let i = 0; i < tuiles.length; i += parLigne) lignes.push(tuiles.slice(i, i + parLigne));
   return (
-    <View style={{ marginBottom: space.xl }}>
-      <Text style={type.caption}>EN UN GESTE</Text>
+    <View style={{ marginBottom: space.md }}>
       <Text style={[type.title, { marginBottom: space.md }]}>Découvrir</Text>
       {lignes.map((ligne) => (
         <View key={ligne[0].cle} style={styles.ligne}>
