@@ -9,7 +9,7 @@ export function PageLegale({ surtitre, titre, sections }: { surtitre: string; ti
     <Ecran>
       <View style={{ height: space.xxl }} />
       <EnTete surtitre={surtitre} titre={titre} />
-      <GlassCard strong>
+      <GlassCard>
         <Text style={[type.small, { marginBottom: space.md }]}>Mise à jour : {MAJ}</Text>
         {sections.map((s) => (
           <View key={s.titre} style={{ marginBottom: space.lg }}>

@@ -65,7 +65,7 @@ export default function NouveauMotDePasse() {
       <Ecran>
         <View style={{ height: space.xxl }} />
         <EnTete surtitre="SÉCURITÉ" titre="Nouveau mot de passe" />
-        <GlassCard strong>
+        <GlassCard>
           {!pret ? <ActivityIndicator color={colors.accent} /> : fait ? (
             <>
               <Text style={[type.body, { marginBottom: space.lg }]}>Ton mot de passe a été changé. Tu es connecté(e).</Text>

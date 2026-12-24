@@ -57,7 +57,7 @@ export function CarteZone({ lat, lng, ville }: { lat: number; lng: number; ville
 
 const styles = StyleSheet.create({
   cadre: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.vignette },
-  zone: { position: 'absolute', backgroundColor: colors.marqueVoile, borderWidth: 3, borderColor: colors.marque },
+  zone: { position: 'absolute', backgroundColor: colors.marqueVoile, borderWidth: 3, borderColor: colors.marqueFonce },
   agrandir: { position: 'absolute', top: 8, right: 8, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' },
   credit: { fontSize: 11, color: colors.textMuted, marginTop: 6 },
 });

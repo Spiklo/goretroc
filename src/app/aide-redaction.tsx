@@ -17,7 +17,7 @@ export default function AideRedaction() {
     <Ecran>
       <View style={{ height: space.xxl }} />
       <EnTete surtitre="ON T’AIDE" titre="Aide à la rédaction" />
-      <GlassCard strong>
+      <GlassCard>
         <Text style={[type.body, { marginBottom: space.md }]}>
           Décris en quelques mots ton objet ou ton service. On prépare le titre et la description, que tu pourras modifier.
         </Text>

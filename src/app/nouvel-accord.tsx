@@ -41,7 +41,7 @@ export default function NouvelAccord() {
   return (
     <Ecran>
       <EnTete surtitre="MISE À JOUR" titre="Nos conditions ont changé" />
-      <GlassCard strong>
+      <GlassCard>
         <Text style={[type.body, { marginBottom: space.md }]}>
           Pour continuer à utiliser GORETROC avec ton compte, lis et accepte la nouvelle version. Voici ce qui change :
         </Text>

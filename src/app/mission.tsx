@@ -25,7 +25,7 @@ export default function Mission() {
         <Text style={styles.citation}>« Faire circuler les bonnes choses entre voisins, pour que chacun vive mieux, sans dépenser plus. »</Text>
       </View>
 
-      <GlassCard strong style={{ marginBottom: space.xl }}>
+      <GlassCard style={{ marginBottom: space.xl }}>
         <Text style={type.title}>Le bon pour tous, tout près de chez toi</Text>
         <Text style={[type.body, { marginTop: space.sm }]}>
           Chez nous, on pense qu’un objet qui dort au fond d’un placard peut faire le bonheur d’un voisin. GORETROC rend le troc, le don et l’entraide aussi simples qu’un message : tu déposes, tu proposes un échange, tu te retrouves en bas de chez toi.

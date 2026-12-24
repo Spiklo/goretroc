@@ -70,7 +70,7 @@ export default function FicheAnnonce() {
     return (
       <View style={{ flex: 1 }}>
         <AuroraBackground />
-        {chargement ? <ActivityIndicator style={{ marginTop: 160 }} color={colors.marque} /> : (
+        {chargement ? <ActivityIndicator style={{ marginTop: 160 }} color={colors.marqueFonce} /> : (
           <View style={{ padding: space.xl, paddingTop: 120 }}>
             <GlassCard><Text style={[type.title, { textAlign: 'center' }]}>{erreur || 'Annonce introuvable'}</Text></GlassCard>
           </View>
@@ -141,7 +141,7 @@ export default function FicheAnnonce() {
         </Pressable>
       ) : null}
       <View style={{ flex: 1 }}>
-        {ouverture ? <ActivityIndicator color={colors.marque} /> : <GradientButton label={cherche ? 'J’ai ce qu’il faut' : 'Contacter'} onPress={contacter} />}
+        {ouverture ? <ActivityIndicator color={colors.marqueFonce} /> : <GradientButton label={cherche ? 'J’ai ce qu’il faut' : 'Contacter'} onPress={contacter} />}
       </View>
     </View>
   );

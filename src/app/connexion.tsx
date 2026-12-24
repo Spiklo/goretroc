@@ -114,7 +114,7 @@ export default function Connexion() {
         {modeRejoindre ? (
           <>
             <EnTete surtitre="BIENVENUE" titre="Rejoindre GORETROC" />
-            <GlassCard strong>
+            <GlassCard>
               <Text style={[type.body, { marginBottom: space.lg }]}>
                 Ton compte existe déjà (par exemple sur Échangeo). Choisis ton pseudo GORETROC et accepte les conditions pour continuer.
               </Text>
@@ -135,7 +135,7 @@ export default function Connexion() {
               valeur={mode}
               onChange={(m) => { setMode(m); setErreur(''); setInfo(''); }}
             />
-            <GlassCard strong>
+            <GlassCard>
               {info ? <Text style={[type.body, { color: colors.text, marginBottom: space.md }]}>{info}</Text> : null}
               {mode === 'inscription' ? (
                 <Champ label="Pseudo" value={pseudo} onChangeText={setPseudo} placeholder="Ex. : Camille93"

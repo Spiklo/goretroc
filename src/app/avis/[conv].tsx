@@ -33,7 +33,7 @@ export default function LaisserAvis() {
     <Ecran>
       <View style={{ height: space.xxl }} />
       <EnTete surtitre="APRÈS L’ÉCHANGE" titre={`Ton avis sur ${nom || 'ce membre'}`} />
-      <GlassCard strong>
+      <GlassCard>
         <View style={styles.etoiles}>
           {[1, 2, 3, 4, 5].map((i) => (
             <Pressable key={i} onPress={() => setNote(i)} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${i} étoile${i > 1 ? 's' : ''}`}>
@@ -45,7 +45,7 @@ export default function LaisserAvis() {
         <TextInput value={texte} onChangeText={setTexte} multiline maxLength={300} placeholder="Un mot sur l’échange (facultatif)"
           placeholderTextColor={colors.textMuted} style={styles.zone} accessibilityLabel="Commentaire" />
         <Text style={[type.small, { textAlign: 'right', marginBottom: space.lg }]}>{texte.length}/300</Text>
-        {envoi ? <ActivityIndicator color={colors.marque} /> : <GradientButton label="Publier mon avis" onPress={envoyer} />}
+        {envoi ? <ActivityIndicator color={colors.marqueFonce} /> : <GradientButton label="Publier mon avis" onPress={envoyer} />}
         <Text style={[type.small, { textAlign: 'center', marginTop: space.md }]}>Ton avis est public et signé de ton pseudo. Reste respectueux.</Text>
       </GlassCard>
     </Ecran>

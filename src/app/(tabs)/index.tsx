@@ -186,7 +186,7 @@ export default function Accueil() {
         >
           {!large ? (
             <View style={styles.marque}>
-              <Image source={require('../../../assets/icon.png')} style={styles.logo} />
+              <Image source={require('../../../assets/logo.png')} style={styles.logo} />
               <Text style={styles.nom}>GORETROC</Text>
             </View>
           ) : null}

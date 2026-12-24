@@ -1,14 +1,15 @@
 # GORETROC — application iPhone (Expo)
 
-Étape 1 : base du projet, thème clair « verre liquide » gris, icône, navigation.
+Étape 1 : base du projet, thème clair « Soleil » (jaune et bleu), icône, navigation.
 
 ## Contenu
-- `src/theme.ts` : couleurs, tailles, typographie du thème gris.
-- `src/components/Glass.tsx` : fond, cartes en verre, boutons graphite.
+- `src/theme.ts` : couleurs, tailles, typographie du thème « Soleil ».
+- `src/components/Glass.tsx` : fond, cartes blanches, boutons.
 - `src/app/(tabs)/` : Accueil, Messages, Déposer, Favoris, Profil.
   La barre d'onglets est native : sur iOS 26 elle prend l'effet Liquid Glass d'Apple.
 - `src/app/annonce/[id].tsx` : fiche d'une annonce.
-- `assets/icon.png` : icône retenue par défaut (icône GT GORETROC fournie par Malika, verre liquide).
+- `assets/icon.png` : icône retenue par Ben (deux flèches et le nom), dessin source dans `assets/icon.svg`.
+- `assets/logo.png` : la même sans le nom, pour les petites tailles (haut de l'accueil, onglet du navigateur).
   Les autres propositions sont dans `assets/propositions-icone/`.
 
 ## Étape 2 (faite) : comptes

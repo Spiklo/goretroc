@@ -42,7 +42,7 @@ export default function Signaler() {
     <Ecran>
       <View style={{ height: space.xl }} />
       <EnTete surtitre="SÉCURITÉ" titre={annonce ? 'Signaler l’annonce' : 'Signaler ce membre'} />
-      <GlassCard strong>
+      <GlassCard>
         <Text style={[type.body, { marginBottom: space.md }]}>Pourquoi ? Ton signalement reste anonyme.</Text>
         {MOTIFS.map((m) => (
           <Pressable key={m} onPress={() => setMotif(m)} style={[styles.motif, motif === m && styles.motifActif]}

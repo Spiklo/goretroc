@@ -67,7 +67,7 @@ export function FormulaireAnnonce({
   }
 
   return (
-    <GlassCard strong>
+    <GlassCard>
       <Text style={styles.label}>Photos ({total}/{MAX_PHOTOS})</Text>
       <View style={styles.photos}>
         {gardees.map((u) => (

@@ -47,12 +47,12 @@ export default function MesAlertes() {
       <View style={{ height: space.xxl }} />
       <EnTete surtitre="NE RATE RIEN" titre="Mes alertes" />
       {!profil ? (
-        <GlassCard strong>
+        <GlassCard>
           <Text style={[type.body, { textAlign: 'center', marginBottom: space.lg }]}>Connecte-toi pour enregistrer tes recherches et voir les nouvelles annonces.</Text>
           <GradientButton label="Se connecter" onPress={() => router.push('/connexion')} />
         </GlassCard>
-      ) : chargement ? <ActivityIndicator color={colors.marque} style={{ marginTop: space.xl }} /> : alertes.length === 0 ? (
-        <GlassCard strong>
+      ) : chargement ? <ActivityIndicator color={colors.marqueFonce} style={{ marginTop: space.xl }} /> : alertes.length === 0 ? (
+        <GlassCard>
           <Ionicons name="notifications-outline" size={34} color={colors.marqueFonce} style={{ alignSelf: 'center', marginBottom: space.sm }} />
           <Text style={[type.headline, { textAlign: 'center' }]}>Aucune alerte pour l’instant</Text>
           <Text style={[type.body, { textAlign: 'center', marginTop: space.sm }]}>Fais une recherche sur l’accueil (un mot, une catégorie, un rayon), puis touche « Créer une alerte ».</Text>

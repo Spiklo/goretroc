@@ -17,7 +17,7 @@ export function Parrainage() {
   if (!profil) return null;
   const inviter = () => partagerTexte(`Je troque et je donne entre voisins sur GORETROC, rejoins-moi : ${lienParrainage(profil.username)}`);
   return (
-    <GlassCard strong style={{ marginTop: space.xl }}>
+    <GlassCard style={{ marginTop: space.xl }}>
       <View style={styles.tete}>
         <View style={styles.rond}><Ionicons name="people" size={22} color={colors.marqueFonce} /></View>
         <View style={{ flex: 1 }}>

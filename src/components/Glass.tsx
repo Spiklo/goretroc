@@ -15,8 +15,6 @@ export function GlassCard({
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
-  /** gardé pour les écrans existants : toutes les cartes sont maintenant pleines */
-  strong?: boolean;
   hero?: boolean;
 }) {
   return (

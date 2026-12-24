@@ -31,7 +31,7 @@ export default function TrocExpress() {
       {liste === null ? <ActivityIndicator color={colors.accent} /> : !ad ? (
         <Prochainement icone="flash-outline" titre="Aucune annonce d’échange" texte="Reviens bientôt, ou publie la première !" />
       ) : (
-        <GlassCard strong>
+        <GlassCard>
           {ad.photos[0] ? (
             <Image source={{ uri: ad.photos[0] }} style={styles.visuel} resizeMode="cover" />
           ) : (

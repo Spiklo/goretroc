@@ -21,7 +21,7 @@ export default function Securite() {
     <Ecran>
       <View style={{ height: space.xxl }} />
       <EnTete surtitre="ÉCHANGER SEREINEMENT" titre="Sécurité" />
-      <GlassCard strong>
+      <GlassCard>
         {CONSEILS.map((c, i) => (
           <View key={c.titre} style={[styles.ligne, i > 0 && styles.sep]}>
             <View style={styles.rond}><Ionicons name={c.icone} size={20} color={colors.accentDark} /></View>

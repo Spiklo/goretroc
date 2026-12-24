@@ -49,7 +49,7 @@ export function Prochainement({
   children?: ReactNode;
 }) {
   return (
-    <GlassCard strong>
+    <GlassCard>
       <View style={styles.iconeRond}>
         <Ionicons name={icone} size={28} color={colors.accent} />
       </View>

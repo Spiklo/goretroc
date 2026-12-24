@@ -37,7 +37,7 @@ export function BarreSite() {
     <View style={styles.barre}>
       <View style={styles.ligne}>
         <Pressable onPress={() => router.navigate({ pathname: '/', params: { q: '', categorie: '' } })} style={styles.marque} accessibilityRole="link" accessibilityLabel="Accueil GORETROC">
-          <Image source={require('../../assets/icon.png')} style={styles.logo} />
+          <Image source={require('../../assets/logo.png')} style={styles.logo} />
           <Text style={styles.nom}>GORETROC</Text>
         </Pressable>
 

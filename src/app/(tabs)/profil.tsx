@@ -36,7 +36,7 @@ export default function Profil() {
   }, [profil?.id]));
 
   const don = donStripePossible ? (
-    <GlassCard strong style={{ marginTop: space.xl }}>
+    <GlassCard style={{ marginTop: space.xl }}>
       <View style={styles.donTete}>
         <View style={styles.donIcone}><Ionicons name="heart" size={22} color={colors.danger} /></View>
         <View style={{ flex: 1 }}>
@@ -91,7 +91,7 @@ export default function Profil() {
   return (
     <Ecran>
       <EnTete surtitre="VOTRE ESPACE" titre="Profil" />
-      <GlassCard strong>
+      <GlassCard>
         <View style={styles.identite}>
           <View style={styles.avatar}>
             <Text style={styles.avatarTexte}>{profil?.username.charAt(0).toUpperCase()}</Text>

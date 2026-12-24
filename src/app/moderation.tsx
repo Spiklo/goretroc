@@ -55,7 +55,7 @@ export default function Moderation() {
       {liste === null ? <ActivityIndicator color={colors.accent} /> : liste.length === 0 ? (
         <Prochainement icone="checkmark-circle-outline" titre="Tout est traité" texte="Aucun signalement en attente." />
       ) : liste.map((s) => (
-        <GlassCard key={s.id} strong style={{ marginBottom: space.md }}>
+        <GlassCard key={s.id} style={{ marginBottom: space.md }}>
           <Text style={type.caption}>{quand(s.cree_le).toUpperCase()} · {s.nb_signalements > 1 ? `${s.nb_signalements} SIGNALEMENTS` : '1 SIGNALEMENT'}</Text>
           <Text style={[type.headline, { marginTop: 4 }]}>{s.motif}</Text>
           {s.details ? <Text style={[type.body, { marginTop: 4 }]}>« {s.details} »</Text> : null}
