@@ -1,6 +1,6 @@
 // GORETROC : génère des pages simples, lisibles par Google, pour chaque annonce active,
 // chaque ville et chaque catégorie, plus un plan du site (sitemap.xml).
-// Lancé chaque jour par GitHub Actions (.github/workflows/seo.yml). Aucune dépendance.
+// Lancé chaque jour, et à chaque envoi sur main, par GitHub Actions (.github/workflows/seo.yml). Aucune dépendance.
 // Données : uniquement les annonces publiques (clé publique Supabase, règles d'accès appliquées).
 import { mkdir, rm, writeFile, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
