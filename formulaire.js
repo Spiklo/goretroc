@@ -64,7 +64,42 @@
     });
   }
 
-  window.GORETROC_FORMULAIRE = { facteurAffichage, communesDuCodePostal, relierCodePostalEtVille };
+  const POIDS_MAX = 5 * 1024 * 1024, POIDS_ORIGINAL_MAX = 30 * 1024 * 1024, COTE_MAX = 1600;
+
+  function dimensionsReduites(largeur, hauteur, max = COTE_MAX) {
+    const echelle = Math.min(1, max / Math.max(largeur, hauteur));
+    return { largeur: Math.max(1, Math.round(largeur * echelle)), hauteur: Math.max(1, Math.round(hauteur * echelle)) };
+  }
+
+  /* Renvoie le message à afficher, ou "" si le fichier convient. Le SVG est refusé : il peut contenir du code. */
+  function refusPhoto(fichier) {
+    if (!fichier.type.startsWith("image/") || fichier.type === "image/svg+xml") return "Ce fichier n’est pas une photo JPEG, PNG ou WebP.";
+    if (fichier.size > POIDS_ORIGINAL_MAX) return "Cette photo est trop lourde.";
+    return "";
+  }
+
+  /* Redessine la photo en JPEG : plus légère, et sans les données cachées comme le lieu de prise de vue. */
+  async function preparerPhoto(fichier) {
+    const refus = refusPhoto(fichier);
+    if (refus) throw new Error(refus);
+    const adresse = URL.createObjectURL(fichier);
+    try {
+      const image = new Image();
+      image.src = adresse;
+      try { await image.decode(); } catch { throw new Error("Cette photo est illisible."); }
+      const { largeur, hauteur } = dimensionsReduites(image.naturalWidth, image.naturalHeight);
+      const toile = document.createElement("canvas");
+      toile.width = largeur; toile.height = hauteur;
+      const dessin = toile.getContext("2d");
+      dessin.fillStyle = "#fff"; dessin.fillRect(0, 0, largeur, hauteur);
+      dessin.drawImage(image, 0, 0, largeur, hauteur);
+      const donnees = await new Promise(fini => toile.toBlob(fini, "image/jpeg", 0.85));
+      if (!donnees || donnees.size > POIDS_MAX) throw new Error("Cette photo n’a pas pu être préparée.");
+      return new File([donnees], "photo.jpg", { type: "image/jpeg" });
+    } finally { URL.revokeObjectURL(adresse); }
+  }
+
+  window.GORETROC_FORMULAIRE = { facteurAffichage, communesDuCodePostal, relierCodePostalEtVille, dimensionsReduites, refusPhoto, preparerPhoto };
 
   if (window.matchMedia?.("(pointer: coarse)").matches) {
     const ajuster = () => document.documentElement.style.setProperty("--facteur-affichage",

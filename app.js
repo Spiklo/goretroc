@@ -61,24 +61,34 @@ function publish(){
  <div class="form-grid"><div><label class="form-label" for="listingPostal">Code postal</label><input class="field" id="listingPostal" name="postal_code" maxlength="5" inputmode="numeric" autocomplete="postal-code" placeholder="93300" aria-describedby="cityHelp"></div>
  <div><label class="form-label" for="listingCity">Ville *</label><input class="field" id="listingCity" name="location" required maxlength="120" autocomplete="address-level2" placeholder="Votre ville"></div></div>
  <p class="form-help" id="cityHelp" role="status"></p><div class="city-choices" id="cityChoices"></div>
- <label class="form-label">Photo (facultative, 5 Mo maximum)</label><input class="field" type="file" name="image" accept="image/*">
+ <label class="form-label" for="listingPhoto">Photo (facultative)</label><input class="field" id="listingPhoto" type="file" name="image" accept="image/jpeg,image/png,image/webp">
+ <p class="form-help" id="listingError" role="alert"></p>
  <div class="form-actions"><button type="button" class="secondary-btn" id="cancelPublish">Annuler</button><button class="primary-btn" type="submit">Publier l’annonce</button></div></form>`);
  window.GORETROC_FORMULAIRE.relierCodePostalEtVille({code:document.getElementById("listingPostal"),ville:document.getElementById("listingCity"),aide:document.getElementById("cityHelp"),choix:document.getElementById("cityChoices")});
  document.getElementById("cancelPublish").onclick=closeModal;
+ let sansPhoto=false;const erreur=document.getElementById("listingError"),bouton=document.querySelector('#listingForm [type="submit"]');
+ document.getElementById("listingPhoto").onchange=()=>{sansPhoto=false;erreur.textContent="";bouton.textContent="Publier l’annonce";};
  document.getElementById("listingForm").onsubmit=async e=>{
-  e.preventDefault();const f=new FormData(e.target);const submit=e.target.querySelector('[type="submit"]');submit.disabled=true;submit.textContent="Publication…";
+  e.preventDefault();const f=new FormData(e.target);const submit=bouton;submit.disabled=true;submit.textContent="Publication…";erreur.textContent="";
   try{
+   const photo=f.get("image");let imageFile=null;
+   if(photo&&photo.size&&!sansPhoto){
+    try{imageFile=await window.GORETROC_FORMULAIRE.preparerPhoto(photo);}catch(err){throw Object.assign(err,{photoRefusee:true});}
+   }
    const category=String(f.get("category"));
    const kind=String(f.get("kind"));
    const listingType=category==="Don"?"donation":(category==="Services"||kind==="Service"?"service":"barter");
    await window.GORETROC_BACKEND.createListing({
     title:String(f.get("title")).trim(),description:String(f.get("description")).trim(),
     category,listing_type:listingType,city:String(f.get("location")).trim(),
-    postal_code:String(f.get("postal_code")).trim()
+    postal_code:String(f.get("postal_code")).trim(),imageFile
    },currentUser);
    closeModal();activeCategory="Tout";searchTerm="";document.getElementById("searchInput").value="";currentView="home";
    await refreshListings();toast("Annonce enregistrée sur GORETROC.");
-  }catch(err){submit.disabled=false;submit.textContent="Publier l’annonce";toast(err.message||"Échec de la publication.");}
+  }catch(err){
+   submit.disabled=false;sansPhoto=Boolean(err.photoRefusee);submit.textContent=sansPhoto?"Publier sans photo":"Publier l’annonce";
+   erreur.textContent=(err.message||"Échec de la publication.")+(sansPhoto?" Vous pouvez en choisir une autre ou publier sans photo.":"");
+  }
  };
 }
 function openMessages(person="Membre GORETROC",subject="Votre annonce"){

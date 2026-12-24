@@ -33,7 +33,7 @@ Ne crée pas les colonnes système `$id`, `$createdAt`, `$updatedAt`.
 
 ### Bucket `goretroc-images`
 1. Active File Security.
-2. Ne donne pas `Create`, `Update` ou `Delete` à `Any`.
+2. Au niveau du bucket, autorise uniquement `Create` au rôle `Users` (utilisateurs connectés). Ne donne rien à `Any`. Limite les fichiers à 5 Mo et à l'extension `jpg`.
 3. L'application attribue à chaque fichier `read(any)` et `update/delete(user propriétaire)`.
 4. Si Appwrite refuse l'envoi, ne rends pas le bucket public globalement pour contourner l'erreur : vérifie les permissions par fichier et le rôle connecté.
 
