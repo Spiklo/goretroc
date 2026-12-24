@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   deposer: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.marque, paddingHorizontal: 16, height: 40, borderRadius: radius.sm },
   deposerTexte: { fontSize: 14, fontWeight: '800', color: colors.surMarque },
   recherche: { flex: 1, flexDirection: 'row', alignItems: 'center', height: 42, borderRadius: radius.sm, backgroundColor: colors.carte, borderWidth: 1, borderColor: colors.bord, paddingLeft: 14, paddingRight: 4 },
-  input: { flex: 1, fontSize: 15, color: colors.text, height: '100%' },
+  input: { flex: 1, fontSize: 16, color: colors.text, height: '100%' },
   loupe: { width: 34, height: 34, borderRadius: 9, backgroundColor: colors.marque, alignItems: 'center', justifyContent: 'center' },
   liens: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   lien: { alignItems: 'center', minWidth: 64 },

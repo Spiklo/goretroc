@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.champ, borderColor: colors.bord, borderWidth: 1.5,
     borderRadius: radius.pill, paddingHorizontal: space.lg, height: 50, marginBottom: space.md,
   },
-  input: { flex: 1, fontSize: 15, color: colors.text },
+  input: { flex: 1, fontSize: 16, color: colors.text },
   filtres: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.sm },
   defilant: { marginHorizontal: -space.xl, marginBottom: space.sm },
   defilantContenu: { gap: space.sm, paddingHorizontal: space.xl, alignItems: 'center' },
