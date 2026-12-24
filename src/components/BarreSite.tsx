@@ -4,6 +4,8 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { CATEGORIES } from '@/data/annonces';
+import { Pastille } from '@/components/Cloche';
+import { useNotifications } from '@/state/notifications';
 import { useSession } from '@/state/session';
 import { LARGEUR_SITE } from '@/lib/ecranLarge';
 import { colors, radius, space } from '@/theme';
@@ -18,15 +20,19 @@ export function BarreSite() {
   const chemin = usePathname();
   const params = useGlobalSearchParams<{ q?: string; categorie?: string }>();
   const { session } = useSession();
+  const { nonLues, messagesNonLus } = useNotifications();
   const [saisie, setSaisie] = useState(typeof params.q === 'string' ? params.q : '');
   useEffect(() => { if (typeof params.q === 'string') setSaisie(params.q); }, [params.q]);
 
   const chercher = () => router.navigate({ pathname: '/', params: { q: saisie.trim(), categorie: typeof params.categorie === 'string' ? params.categorie : '' } });
-  const lien = (icone: Icone, iconeActive: Icone, label: string, cible: '/messages' | '/favoris' | '/profil' | '/alertes') => {
+  const lien = (icone: Icone, iconeActive: Icone, label: string, cible: '/messages' | '/favoris' | '/profil' | '/notifications', nombre = 0) => {
     const actif = chemin === cible;
     return (
       <Pressable key={cible} onPress={() => router.navigate(cible)} style={styles.lien} accessibilityRole="link">
-        <Ionicons name={actif ? iconeActive : icone} size={22} color={actif ? colors.accentDark : colors.textSoft} />
+        <View>
+          <Ionicons name={actif ? iconeActive : icone} size={22} color={actif ? colors.accentDark : colors.textSoft} />
+          <Pastille nombre={nombre} decalage={-14} />
+        </View>
         <Text style={[styles.lienTexte, actif && { color: colors.accentDark, fontWeight: '800' }]}>{label}</Text>
       </Pressable>
     );
@@ -57,8 +63,8 @@ export function BarreSite() {
         </View>
 
         <View style={styles.liens}>
-          {lien('chatbubbles-outline', 'chatbubbles', 'Messages', '/messages')}
-          {lien('notifications-outline', 'notifications', 'Alertes', '/alertes')}
+          {lien('chatbubbles-outline', 'chatbubbles', 'Messages', '/messages', messagesNonLus)}
+          {lien('notifications-outline', 'notifications', 'Notifications', '/notifications', nonLues)}
           {lien('heart-outline', 'heart', 'Favoris', '/favoris')}
           {session ? lien('person-circle-outline', 'person-circle', 'Mon compte', '/profil') : (
             <Pressable onPress={() => router.push('/connexion')} style={styles.lien} accessibilityRole="button">

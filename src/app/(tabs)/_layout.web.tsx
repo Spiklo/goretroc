@@ -4,6 +4,8 @@ import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 import { colors } from '@/theme';
 import { useEcranLarge } from '@/lib/ecranLarge';
+import { pastille } from '@/lib/notifications';
+import { useNotifications } from '@/state/notifications';
 
 type Icone = ComponentProps<typeof Ionicons>['name'];
 const icone = (plein: Icone, vide: Icone) =>
@@ -16,6 +18,7 @@ const icone = (plein: Icone, vide: Icone) =>
 export default function TabsLayoutWeb() {
   // sur grand écran, la barre du haut du site remplace les onglets du bas
   const large = useEcranLarge();
+  const { messagesNonLus } = useNotifications();
   return (
     <Tabs
       screenOptions={{
@@ -35,7 +38,7 @@ export default function TabsLayoutWeb() {
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Accueil', tabBarIcon: icone('home', 'home-outline') }} />
-      <Tabs.Screen name="messages" options={{ title: 'Messages', tabBarIcon: icone('chatbubbles', 'chatbubbles-outline') }} />
+      <Tabs.Screen name="messages" options={{ title: 'Messages', tabBarBadge: pastille(messagesNonLus), tabBarBadgeStyle: { backgroundColor: colors.danger, color: colors.white }, tabBarIcon: icone('chatbubbles', 'chatbubbles-outline') }} />
       <Tabs.Screen name="deposer" options={{ title: 'Déposer', tabBarIcon: icone('add-circle', 'add-circle-outline') }} />
       <Tabs.Screen name="favoris" options={{ title: 'Favoris', tabBarIcon: icone('heart', 'heart-outline') }} />
       <Tabs.Screen name="profil" options={{ title: 'Profil', tabBarIcon: icone('person-circle', 'person-circle-outline') }} />

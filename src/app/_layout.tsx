@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { FavorisProvider } from '@/state/favoris';
 import { SessionProvider, useSession } from '@/state/session';
 import { BlocagesProvider } from '@/state/blocages';
+import { NotificationsProvider } from '@/state/notifications';
 import { colors } from '@/theme';
 
 export default function RootLayout() {
@@ -18,7 +19,9 @@ export default function RootLayout() {
       <SessionProvider>
       <BlocagesProvider>
       <FavorisProvider>
+      <NotificationsProvider>
         <Navigation />
+      </NotificationsProvider>
       </FavorisProvider>
       </BlocagesProvider>
       </SessionProvider>
@@ -64,6 +67,8 @@ function Navigation() {
             <Stack.Screen name="avis/[conv]" options={{ presentation: 'modal', title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
             <Stack.Screen name="mission" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
             <Stack.Screen name="alertes" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
+            <Stack.Screen name="notifications" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
+            <Stack.Screen name="reglages-notifications" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
             <Stack.Screen name="signaler" options={{ presentation: 'modal', headerShown: false }} />
           </Stack.Protected>
           <Stack.Protected guard={doitAccepter} redirectTo="(tabs)">
