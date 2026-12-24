@@ -1,4 +1,6 @@
 import { NativeTabs } from 'expo-router/native-tabs';
+import { pastille } from '@/lib/notifications';
+import { useNotifications } from '@/state/notifications';
 import { colors } from '@/theme';
 
 /**
@@ -6,6 +8,7 @@ import { colors } from '@/theme';
  * l'effet « Liquid Glass » d'Apple, comme les apps du système.
  */
 export default function TabsLayout() {
+  const { messagesNonLus } = useNotifications();
   return (
     <NativeTabs tintColor={colors.marqueFonce} minimizeBehavior="onScrollDown">
       <NativeTabs.Trigger name="index">
@@ -15,6 +18,7 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="messages">
         <NativeTabs.Trigger.Icon sf={{ default: 'bubble.left.and.bubble.right', selected: 'bubble.left.and.bubble.right.fill' }} md="forum" />
         <NativeTabs.Trigger.Label>Messages</NativeTabs.Trigger.Label>
+        {messagesNonLus > 0 ? <NativeTabs.Trigger.Badge>{pastille(messagesNonLus)}</NativeTabs.Trigger.Badge> : null}
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="deposer">
         <NativeTabs.Trigger.Icon sf="plus.circle.fill" md="add_circle" />

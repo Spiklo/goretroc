@@ -13,6 +13,7 @@ import { messageErreur } from '@/lib/supabase';
 import { useSession } from '@/state/session';
 import { useSuppressionCompte } from '@/state/suppressionCompte';
 import { useBlocages } from '@/state/blocages';
+import { useNotifications } from '@/state/notifications';
 import { donStripePossible, ouvrirDon } from '@/lib/dons';
 import { colors, space, type } from '@/theme';
 
@@ -21,13 +22,14 @@ const LIGNES: Ligne[] = [
   { icone: 'sparkles-outline', label: 'Notre mission', href: '/mission' },
   { icone: 'document-text-outline', label: "Conditions générales d'utilisation", href: '/cgu' },
   { icone: 'shield-checkmark-outline', label: 'Politique de confidentialité', href: '/confidentialite' },
-  { icone: 'notifications-outline', label: 'Notifications sur le téléphone', etape: 'Avec l’app iPhone' },
+  { icone: 'phone-portrait-outline', label: 'Notifications sur le téléphone', etape: 'Avec l’app iPhone' },
 ];
 
 export default function Profil() {
   const { chargement, session, profil, doitRejoindre, estAdmin, deconnecter } = useSession();
   const { suppression, demanderSuppression } = useSuppressionCompte();
   const { bloques, toutDebloquer } = useBlocages();
+  const { nonLues } = useNotifications();
   const [miennes, setMiennes] = useState<Annonce[]>([]);
 
   useFocusEffect(useCallback(() => {
@@ -117,6 +119,7 @@ export default function Profil() {
       <Parrainage />
       {liens}
       <View style={{ gap: space.md, marginTop: space.xl }}>
+        <GlassButton label={nonLues > 0 ? `Mes notifications (${nonLues})` : 'Mes notifications'} onPress={() => router.push('/notifications')} />
         <GlassButton label="Mes alertes de recherche" onPress={() => router.push('/alertes')} />
         {estAdmin ? <GradientButton label="Modération des signalements" onPress={() => router.push('/moderation')} /> : null}
         {bloques.length ? (

@@ -18,6 +18,7 @@ import { Annonce, CATEGORIES, Categorie, distanceKm, PAR_PAGE, rechercherAnnonce
 import { messageErreur, supabase } from '@/lib/supabase';
 import { useBlocages } from '@/state/blocages';
 import { ActionDecouvrir, Decouvrir } from '@/components/Decouvrir';
+import { Cloche } from '@/components/Cloche';
 import { Puce } from '@/components/Puce';
 import { RAYONS } from '@/lib/rayons';
 import { colors, radius, space, type } from '@/theme';
@@ -161,6 +162,7 @@ export default function Accueil() {
             <View style={styles.marque}>
               <Image source={require('../../../assets/logo.png')} style={styles.logo} />
               <Text style={styles.nom}>GORETROC</Text>
+              <Cloche />
             </View>
           ) : null}
 

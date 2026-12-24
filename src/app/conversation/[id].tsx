@@ -7,7 +7,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { AuroraBackground } from '@/components/Glass';
 import { envoyerMessage, lireConversation, listerMessages, Message } from '@/data/messagerie';
 import { messageErreur, supabase } from '@/lib/supabase';
+import { marquerConversationLue } from '@/data/notifications';
 import { useBlocages } from '@/state/blocages';
+import { useNotifications } from '@/state/notifications';
 import { useSession } from '@/state/session';
 import { colors, radius, space, type } from '@/theme';
 
@@ -17,6 +19,7 @@ export default function Conversation() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profil } = useSession();
   const { bloquer } = useBlocages();
+  const { recompter } = useNotifications();
   const [infos, setInfos] = useState<Infos>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [texte, setTexte] = useState('');
@@ -44,6 +47,13 @@ export default function Conversation() {
     const t = setInterval(recharger, 20000);
     return () => { clearInterval(t); supabase.removeChannel(canal); };
   }, [id, profil, recharger]);
+
+  // lire la conversation éteint sa notification, aussi pour un message reçu pendant qu'elle est ouverte
+  const nbMessages = messages.length;
+  useEffect(() => {
+    if (!id || !profil || !nbMessages) return;
+    marquerConversationLue(id).then(recompter).catch(() => { /* sans gravité : elle restera non lue */ });
+  }, [id, profil, nbMessages, recompter]);
 
   async function envoyer() {
     if (!texte.trim() || !profil || !id) return;
