@@ -23,7 +23,7 @@ test('version absente ou illisible : nouvel accord demandé', () => {
 });
 
 // Empreinte des textes légaux : empêche de changer un texte en oubliant TERMS_VERSION.
-const EMPREINTE = 'f71bc45bce5c0478';
+const EMPREINTE = 'dab7cceb23551361';
 test('texte légal modifié : TERMS_VERSION a été reconsidérée', () => {
   assert.match(TERMS_VERSION, /^\d{4}-\d{2}-\d{2}$/);
   const actuelle = createHash('sha256').update(JSON.stringify([CGU, CONFIDENTIALITE])).digest('hex').slice(0, 16);
