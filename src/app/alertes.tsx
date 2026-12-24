@@ -6,6 +6,7 @@ import { Ecran, EnTete } from '@/components/Ecran';
 import { GlassCard, GradientButton } from '@/components/Glass';
 import { Alerte, listerAlertes, marquerVue, nouveautes, supprimerAlerte } from '@/data/alertes';
 import { alerte } from '@/lib/alerte';
+import { parametresOuverture } from '@/lib/ouvertureAlerte';
 import { messageErreur } from '@/lib/supabase';
 import { useSession } from '@/state/session';
 import { colors, radius, space, type } from '@/theme';
@@ -29,7 +30,7 @@ export default function MesAlertes() {
 
   async function ouvrir(a: Alerte) {
     try { await marquerVue(a.id); } catch { /* sans gravité */ }
-    router.navigate({ pathname: '/', params: { q: a.q, categorie: a.categorie ?? '', type: a.type ?? '' } });
+    router.navigate({ pathname: '/', params: parametresOuverture(a, Date.now()) });
   }
 
   function retirer(a: Alerte) {

@@ -51,4 +51,5 @@
 ## Vérifié
 - 7 tests messagerie/signalement/blocage et 7 tests de sécurité sur la base (CGU obligatoires, usurpation, blocage…) : tous réussis.
 - `npx tsc --noEmit` : aucune erreur.
+- `npm test` : tests automatiques de l'ouverture des alertes et de l'aide à la rédaction (dossier `tests/`, Node.js 22.18 ou plus récent).
 - `npx expo export --platform ios` : le paquet iOS se construit.
