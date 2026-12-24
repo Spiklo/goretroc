@@ -1,17 +1,71 @@
-# Met à jour chaque jour les pages GORETROC lisibles par Google (annonces, villes, catégories, sitemap).
+# Fabrique chaque jour les pages GORETROC lisibles par Google (annonces, villes, catégories, sitemap).
+# Si GitHub Pages est réglé sur « GitHub Actions », tout le site est publié directement :
+# les annonces ne sont plus enregistrées dans l'historique public du dépôt.
+# Tant que le réglage est « Deploy from a branch », l'ancienne méthode continue pour ne rien casser.
 name: Pages Google GORETROC
 on:
+  push:
+    branches: [main]         # avec « GitHub Actions », chaque envoi sur main doit publier le site
   schedule:
-    - cron: '17 4 * * *'   # chaque nuit vers 5 h 17 (heure de Paris en hiver)
+    - cron: '17 4 * * *'     # chaque nuit vers 5 h 17 (heure de Paris en hiver)
   workflow_dispatch: {}      # bouton « Run workflow » pour lancer à la main
-permissions:
-  contents: write
-concurrency: { group: seo, cancel-in-progress: true }
+permissions: {}
+concurrency: { group: seo, cancel-in-progress: false }
 jobs:
-  pages:
+  reglage:
     runs-on: ubuntu-latest
+    permissions: { pages: read }
+    outputs:
+      mode: ${{ steps.lire.outputs.mode }}
     steps:
-      - uses: actions/checkout@v4
+      - id: lire
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "Réglage GitHub Pages : $mode"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+
+  publier:
+    needs: reglage
+    if: needs.reglage.outputs.mode == 'workflow'
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: write, id-token: write }
+    environment:
+      name: github-pages
+      url: ${{ steps.envoi.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Préparer le site et les pages d'annonces
+        run: |
+          mkdir _site
+          git archive HEAD | tar -x -C _site
+          SORTIE=_site/test node scripts/seo.mjs
+          test -s _site/index.html && test -s _site/404.html && test -s _site/test/index.html
+          test -s _site/test/annonces/index.html && test -s _site/test/sitemap.xml
+      - uses: actions/upload-pages-artifact@v4
+        with: { path: _site, retention-days: 1 }
+      - id: envoi
+        uses: actions/deploy-pages@v4
+      - name: Vérifier les pages en ligne
+        env:
+          SITE: ${{ steps.envoi.outputs.page_url }}
+        run: |
+          for page in "" test/ test/annonces/ test/sitemap.xml; do
+            curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null -w "%{http_code} /$page\n" "${SITE%/}/$page"
+          done
+
+  ancienne-methode:
+    needs: reglage
+    if: needs.reglage.outputs.mode == 'legacy' && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: main }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node scripts/seo.mjs
