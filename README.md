@@ -30,6 +30,9 @@ Puis ouvrez `http://localhost:8000`. Le mode d'installation PWA exige HTTPS (loc
 ## Ville trouvée par le code postal
 `formulaire.js` interroge l'API publique et gratuite `geo.api.gouv.fr`, sans clé. Seul le code postal est envoyé. Si le service ne répond pas, la ville s'écrit à la main.
 
+## Photo d'une annonce
+La photo est réduite à 1 600 px et convertie en JPEG sur le téléphone, ce qui retire aussi le lieu de prise de vue, puis envoyée à Appwrite. Le bucket doit autoriser `Create` au rôle `Users` (voir `docs/DEMARRAGE_APPWRITE.md`).
+
 ## Limites de cette version
 C'est un prototype front-end fonctionnel. Les annonces, favoris et données de démonstration sont stockés sur l'appareil via localStorage. Il n'y a pas encore de compte utilisateur réel, de base de données partagée, d'upload photo, de géolocalisation réelle, de notifications push, ni de messagerie entre appareils. Les messages sont simulés. Pour un lancement public, il faudra ajouter un backend, l'authentification, la modération, les règles de confidentialité et les protections anti-fraude.
 

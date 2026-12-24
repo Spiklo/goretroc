@@ -53,7 +53,10 @@
       async createListing(input, user) {
         if (!user) throw new Error("Connectez-vous pour publier une annonce.");
         let uploadedImage = null;
-        if (input.imageFile) uploadedImage = await backend.uploadListingImage(input.imageFile, user);
+        if (input.imageFile) {
+          try { uploadedImage = await backend.uploadListingImage(input.imageFile, user); }
+          catch (cause) { throw Object.assign(new Error("La photo n’a pas pu être envoyée."), { photoRefusee: true, cause }); }
+        }
         const data = {
           title: String(input.title || "").trim(), description: String(input.description || "").trim(),
           category: String(input.category || "Objets").trim(), listing_type: String(input.listing_type || "barter").trim(),
@@ -82,7 +85,8 @@
       },
       imagePreviewUrl(fileId) {
         if (!fileId) return "";
-        return storage.getFilePreview({ bucketId: config.storageBucketId, fileId }).toString();
+        // getFilePreview (images transformées) n'existe pas dans l'offre gratuite d'Appwrite.
+        return storage.getFileView({ bucketId: config.storageBucketId, fileId }).toString();
       }
     };
     window.GORETROC_BACKEND = backend;

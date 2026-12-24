@@ -74,3 +74,46 @@ test('« Troc (échange) » s’affiche mais la valeur enregistrée reste « Tro
   assert.match(lire('app.js'), /<option value="Troc">Troc \(échange\)<\/option>/);
   assert.match(lire('index.html'), /data-category="Troc">⇄ Troc \(échange\)</);
 });
+
+test('photo : dimensions réduites et mauvais fichiers refusés', () => {
+  const { dimensionsReduites, refusPhoto } = window.GORETROC_FORMULAIRE;
+  assert.deepEqual({ ...dimensionsReduites(4032, 3024) }, { largeur: 1600, hauteur: 1200 });
+  assert.deepEqual({ ...dimensionsReduites(800, 600) }, { largeur: 800, hauteur: 600 });
+  assert.equal(refusPhoto({ type: 'image/jpeg', size: 8e6 }), '');
+  for (const f of [{ type: 'application/pdf', size: 10 }, { type: 'image/svg+xml', size: 10 }, { type: 'image/jpeg', size: 40e6 }]) assert.notEqual(refusPhoto(f), '');
+});
+
+// Faux kit Appwrite : on vérifie ce que le site envoie, sans toucher au vrai service.
+function client({ refus = false } = {}) {
+  const appels = { fichiers: [], lignes: [] };
+  const vide = class {};
+  const w = {};
+  const Appwrite = {
+    Client: class { setEndpoint() { return this; } setProject() { return this; } }, Account: vide, Query: {},
+    TablesDB: class { async createRow(x) { appels.lignes.push(x); return x; } },
+    Storage: class {
+      async createFile(x) { if (refus) throw new Error('interdit'); appels.fichiers.push(x); return { $id: 'photo1' }; }
+      getFileView({ fileId }) { return `https://exemple/${fileId}/view`; }
+    },
+    ID: { unique: () => 'id' }, Role: { any: () => 'any', user: id => `user:${id}` },
+    Permission: { read: r => `read(${r})`, update: r => `update(${r})`, delete: r => `delete(${r})` },
+  };
+  w.Appwrite = Appwrite;
+  w.GORETROC_CONFIG = { databaseId: 'b', tableId: 't', storageBucketId: 's' };
+  vm.runInNewContext(lire('appwrite-client.js'), { window: w, Appwrite });
+  return { api: w.GORETROC_BACKEND, appels };
+}
+const annonce = { title: 'Doudoune', description: 'Taille M', category: 'Troc', city: 'Pantin', imageFile: { type: 'image/jpeg', size: 1000 } };
+
+test('la photo est envoyée et reliée à l’annonce, modifiable par sa seule propriétaire', async () => {
+  const { api: backend, appels } = client();
+  await backend.createListing(annonce, { $id: 'u1' });
+  assert.equal(appels.lignes[0].data.image_ids, 'photo1');
+  assert.deepEqual([...appels.fichiers[0].permissions], ['read(any)', 'update(user:u1)', 'delete(user:u1)']);
+  assert.equal(backend.imagePreviewUrl('photo1'), 'https://exemple/photo1/view');
+});
+test('stockage refusé : l’erreur est signalée et aucune annonce n’est créée', async () => {
+  const { api: backend, appels } = client({ refus: true });
+  await assert.rejects(backend.createListing(annonce, { $id: 'u1' }), e => e.photoRefusee === true);
+  assert.equal(appels.lignes.length, 0);
+});
