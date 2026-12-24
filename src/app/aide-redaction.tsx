@@ -17,7 +17,7 @@ export default function AideRedaction() {
     <Ecran>
       <View style={{ height: space.xxl }} />
       <EnTete surtitre="ON T’AIDE" titre="Aide à la rédaction" />
-      <GlassCard strong>
+      <GlassCard>
         <Text style={[type.body, { marginBottom: space.md }]}>
           Décris en quelques mots ton objet ou ton service. On prépare le titre et la description, que tu pourras modifier.
         </Text>
@@ -39,6 +39,6 @@ export default function AideRedaction() {
 const styles = StyleSheet.create({
   zone: {
     minHeight: 110, textAlignVertical: 'top', padding: space.lg, fontSize: 16, color: colors.text, marginBottom: space.md,
-    backgroundColor: colors.glassStrong, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.glassBorder, borderBottomColor: colors.glassEdgeDark,
+    backgroundColor: colors.champ, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.bord,
   },
 });

@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { alerte } from '@/lib/alerte';
 import { ActivityIndicator, Image, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { LARGEUR_SITE, useEcranLarge } from '@/lib/ecranLarge';
@@ -166,7 +165,7 @@ export default function Accueil() {
     <Pressable key={label} onPress={onPress} accessibilityState={{ selected: actif }}>
       {actif ? (
         <View style={[styles.chip, styles.chipActif]}>
-          <Text style={[styles.chipTexte, { color: colors.mintDark, fontWeight: '800' }]}>{label}</Text>
+          <Text style={[styles.chipTexte, { color: colors.marqueFonce, fontWeight: '800' }]}>{label}</Text>
         </View>
       ) : (
         <View style={[styles.chip, styles.chipVerre]}><Text style={styles.chipTexte}>{label}</Text></View>
@@ -187,37 +186,37 @@ export default function Accueil() {
         >
           {!large ? (
             <View style={styles.marque}>
-              <Image source={require('../../../assets/icon.png')} style={styles.logo} />
+              <Image source={require('../../../assets/logo.png')} style={styles.logo} />
               <Text style={styles.nom}>GORETROC</Text>
             </View>
           ) : null}
 
-          <GlassCard strong style={{ marginBottom: space.xl }}>
+          <GlassCard hero style={{ marginBottom: space.xl }}>
             <View style={large ? styles.heroLarge : undefined}>
               <View style={large ? { flex: 1 } : undefined}>
-                <Text style={type.caption}>LE LOCAL A DU BON</Text>
-                <Text style={[type.display, { marginTop: 6 }]}>Les bonnes choses{large ? ' ' : '\n'}circulent ici.</Text>
-                <Text style={[type.body, { marginTop: space.sm, marginBottom: large ? 0 : space.lg }]}>
+                <Text style={[type.caption, { color: colors.surHero }]}>LE LOCAL A DU BON</Text>
+                <Text style={[type.display, { marginTop: 6, color: colors.surHero }]}>Les bonnes choses{large ? ' ' : '\n'}circulent ici.</Text>
+                <Text style={[type.body, { color: colors.surHero, marginTop: space.sm, marginBottom: large ? 0 : space.lg }]}>
                   Donnez, échangez et partagez des services, tout près de chez vous.
                 </Text>
               </View>
-              {!large ? <GradientButton label="Déposer une annonce" onPress={() => router.push('/deposer')} /> : null}
+              {!large ? <GradientButton surHero label="Déposer une annonce" onPress={() => router.push('/deposer')} /> : null}
             </View>
           </GlassCard>
 
           {nbSignalements > 0 ? (
             <Pressable onPress={() => router.push('/moderation')} style={[styles.bandeau, { backgroundColor: colors.danger }]} accessibilityRole="button">
-              <Ionicons name="flag" size={20} color={colors.onAction} />
-              <Text style={styles.bandeauTexte}>{nbSignalements} signalement{nbSignalements > 1 ? 's' : ''} à examiner</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.onAction} />
+              <Ionicons name="flag" size={20} color={colors.white} />
+              <Text style={[styles.bandeauTexte, { color: colors.white }]}>{nbSignalements} signalement{nbSignalements > 1 ? 's' : ''} à examiner</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.white} />
             </Pressable>
           ) : null}
 
           {nbNouveautes > 0 ? (
             <Pressable onPress={() => router.push('/alertes')} style={styles.bandeau} accessibilityRole="button">
-              <Ionicons name="notifications" size={20} color={colors.onAction} />
+              <Ionicons name="notifications" size={20} color={colors.surMarque} />
               <Text style={styles.bandeauTexte}>{nbNouveautes >= 30 ? '30+' : nbNouveautes} nouvelle{nbNouveautes > 1 ? 's' : ''} annonce{nbNouveautes > 1 ? 's' : ''} pour tes alertes</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.onAction} />
+              <Ionicons name="chevron-forward" size={18} color={colors.surMarque} />
             </Pressable>
           ) : null}
 
@@ -253,7 +252,7 @@ export default function Accueil() {
 
           {recherche || categorie || typeF || rayon ? (
             <Pressable onPress={nouvelleAlerte} disabled={creationAlerte} style={styles.boutonAlerte} accessibilityRole="button">
-              {creationAlerte ? <ActivityIndicator size="small" color={colors.mintDark} /> : <Ionicons name="notifications-outline" size={18} color={colors.mintDark} />}
+              {creationAlerte ? <ActivityIndicator size="small" color={colors.marqueFonce} /> : <Ionicons name="notifications-outline" size={18} color={colors.marqueFonce} />}
               <Text style={styles.boutonAlerteTexte}>Créer une alerte pour cette recherche</Text>
             </Pressable>
           ) : null}
@@ -307,12 +306,12 @@ export default function Accueil() {
 const styles = StyleSheet.create({
   content: { padding: space.xl, paddingBottom: 140 },
   contentLarge: { width: '100%', maxWidth: LARGEUR_SITE, alignSelf: 'center', paddingTop: space.xl, paddingBottom: space.xl },
-  bandeau: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.mint, borderRadius: radius.lg, paddingHorizontal: space.lg, paddingVertical: 14, marginBottom: space.xl },
-  bandeauTexte: { flex: 1, color: colors.onAction, fontSize: 15, fontWeight: '800' },
-  boutonAlerte: { flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'flex-start', backgroundColor: colors.mintSoft, borderWidth: 1.5, borderColor: colors.mint, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: 10, marginBottom: space.xl },
-  boutonAlerteTexte: { fontSize: 14, fontWeight: '800', color: colors.mintDark },
+  bandeau: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.marque, borderRadius: radius.lg, paddingHorizontal: space.lg, paddingVertical: 14, marginBottom: space.xl },
+  bandeauTexte: { flex: 1, color: colors.surMarque, fontSize: 15, fontWeight: '800' },
+  boutonAlerte: { flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'flex-start', backgroundColor: colors.marquePale, borderWidth: 1.5, borderColor: colors.marqueFonce, borderRadius: radius.pill, paddingHorizontal: space.lg, paddingVertical: 10, marginBottom: space.xl },
+  boutonAlerteTexte: { fontSize: 14, fontWeight: '800', color: colors.marqueFonce },
   heroLarge: { flexDirection: 'row', alignItems: 'center', gap: space.xl },
-  pied: { marginTop: space.xxl, paddingTop: space.xl, borderTopWidth: 1, borderTopColor: colors.glassEdgeDark, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.md },
+  pied: { marginTop: space.xxl, paddingTop: space.xl, borderTopWidth: 1, borderTopColor: colors.bord, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.md },
   piedMarque: { fontSize: 13, fontWeight: '700', color: colors.textSoft },
   piedLiens: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xl },
   piedLien: { fontSize: 13, color: colors.textSoft, textDecorationLine: 'underline' },
@@ -321,7 +320,7 @@ const styles = StyleSheet.create({
   nom: { marginLeft: space.sm, fontSize: 20, fontWeight: '800', letterSpacing: 1.5, color: colors.text, flex: 1 },
   recherche: {
     flexDirection: 'row', alignItems: 'center', gap: space.sm,
-    backgroundColor: colors.glassStrong, borderColor: colors.glassBorder, borderWidth: 1.5, borderBottomColor: colors.glassEdgeDark,
+    backgroundColor: colors.champ, borderColor: colors.bord, borderWidth: 1.5,
     borderRadius: radius.pill, paddingHorizontal: space.lg, height: 50, marginBottom: space.md,
   },
   input: { flex: 1, fontSize: 15, color: colors.text },
@@ -333,7 +332,7 @@ const styles = StyleSheet.create({
   don: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: space.xl, paddingVertical: 12 },
   donTexte: { fontSize: 14, fontWeight: '700', color: colors.textSoft, textDecorationLine: 'underline' },
   chip: { borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
-  chipActif: { backgroundColor: colors.mintSoft, borderWidth: 1.5, borderColor: colors.mint, shadowColor: colors.glassShadow, shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
-  chipVerre: { backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' },
+  chipActif: { backgroundColor: colors.marquePale, borderWidth: 1.5, borderColor: colors.marqueFonce },
+  chipVerre: { backgroundColor: colors.carte, borderWidth: 1.5, borderColor: colors.bord },
   chipTexte: { fontSize: 13, fontWeight: '600', color: colors.textSoft },
 });

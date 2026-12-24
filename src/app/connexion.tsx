@@ -108,13 +108,13 @@ export default function Connexion() {
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={10}
           accessibilityRole="button" accessibilityLabel="Fermer"
           style={{ alignSelf: 'flex-end', width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
-            backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1.5, borderColor: '#FFFFFF', marginBottom: space.sm }}>
+            backgroundColor: colors.carte, borderWidth: 1.5, borderColor: colors.bord, marginBottom: space.sm }}>
           <Ionicons name="close" size={22} color={colors.text} />
         </Pressable>
         {modeRejoindre ? (
           <>
             <EnTete surtitre="BIENVENUE" titre="Rejoindre GORETROC" />
-            <GlassCard strong>
+            <GlassCard>
               <Text style={[type.body, { marginBottom: space.lg }]}>
                 Ton compte existe déjà (par exemple sur Échangeo). Choisis ton pseudo GORETROC et accepte les conditions pour continuer.
               </Text>
@@ -135,7 +135,7 @@ export default function Connexion() {
               valeur={mode}
               onChange={(m) => { setMode(m); setErreur(''); setInfo(''); }}
             />
-            <GlassCard strong>
+            <GlassCard>
               {info ? <Text style={[type.body, { color: colors.text, marginBottom: space.md }]}>{info}</Text> : null}
               {mode === 'inscription' ? (
                 <Champ label="Pseudo" value={pseudo} onChangeText={setPseudo} placeholder="Ex. : Camille93"

@@ -49,7 +49,7 @@ export function Prochainement({
   children?: ReactNode;
 }) {
   return (
-    <GlassCard strong>
+    <GlassCard>
       <View style={styles.iconeRond}>
         <Ionicons name={icone} size={28} color={colors.accent} />
       </View>
@@ -65,6 +65,6 @@ const styles = StyleSheet.create({
   contentLarge: { width: '100%', maxWidth: 860, alignSelf: 'center', paddingTop: space.xxl, paddingBottom: 60 },
   iconeRond: {
     alignSelf: 'center', width: 64, height: 64, borderRadius: 32, marginBottom: space.lg,
-    alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(58,63,71,0.08)',
+    alignItems: 'center', justifyContent: 'center', backgroundColor: colors.vignette,
   },
 });

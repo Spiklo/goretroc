@@ -1,7 +1,6 @@
 import type React from 'react';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Image, NativeScrollEvent, NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -26,7 +25,7 @@ import { colors, radius, space, type } from '@/theme';
 function Badge({ icone, texte }: { icone: React.ComponentProps<typeof Ionicons>['name']; texte: string }) {
   return (
     <View style={styles.badge}>
-      <Ionicons name={icone} size={14} color={colors.mintDark} />
+      <Ionicons name={icone} size={14} color={colors.marqueFonce} />
       <Text style={styles.badgeTexte}>{texte}</Text>
     </View>
   );
@@ -71,7 +70,7 @@ export default function FicheAnnonce() {
     return (
       <View style={{ flex: 1 }}>
         <AuroraBackground />
-        {chargement ? <ActivityIndicator style={{ marginTop: 160 }} color={colors.mint} /> : (
+        {chargement ? <ActivityIndicator style={{ marginTop: 160 }} color={colors.marqueFonce} /> : (
           <View style={{ padding: space.xl, paddingTop: 120 }}>
             <GlassCard><Text style={[type.title, { textAlign: 'center' }]}>{erreur || 'Annonce introuvable'}</Text></GlassCard>
           </View>
@@ -137,12 +136,12 @@ export default function FicheAnnonce() {
     <View style={styles.actions}>
       {!cherche ? (
         <Pressable onPress={proposer} style={styles.btnEchange} accessibilityRole="button">
-          <Ionicons name="swap-horizontal" size={18} color={colors.mintDark} />
+          <Ionicons name="swap-horizontal" size={18} color={colors.marqueFonce} />
           <Text style={styles.btnEchangeTexte}>Proposer un échange</Text>
         </Pressable>
       ) : null}
       <View style={{ flex: 1 }}>
-        {ouverture ? <ActivityIndicator color={colors.mint} /> : <GradientButton label={cherche ? 'J’ai ce qu’il faut' : 'Contacter'} onPress={contacter} />}
+        {ouverture ? <ActivityIndicator color={colors.marqueFonce} /> : <GradientButton label={cherche ? 'J’ai ce qu’il faut' : 'Contacter'} onPress={contacter} />}
       </View>
     </View>
   );
@@ -158,9 +157,9 @@ export default function FicheAnnonce() {
             ))}
           </ScrollView>
         ) : (
-          <LinearGradient colors={['#F4F6FB', '#DDE2EB', '#C6CCD8']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.vide}>
+          <View style={styles.vide}>
             <Ionicons name={ICONE_CATEGORIE[annonce.categorie] ?? 'cube-outline'} size={72} color={colors.accentDark} />
-          </LinearGradient>
+          </View>
         )}
         <View style={styles.boutonsPhoto}>
           <Pressable onPress={partager} style={styles.rondPhoto} accessibilityLabel="Partager l’annonce">
@@ -193,7 +192,7 @@ export default function FicheAnnonce() {
         <Text style={type.body}>{annonce.description}</Text>
         {annonce.recherche ? (
           <View style={styles.recherche}>
-            <Text style={[type.small, { fontWeight: '700', color: colors.mintDark }]}>En échange, je cherche</Text>
+            <Text style={[type.small, { fontWeight: '700', color: colors.marqueFonce }]}>En échange, je cherche</Text>
             <Text style={type.body}>{annonce.recherche}</Text>
           </View>
         ) : null}
@@ -220,7 +219,7 @@ export default function FicheAnnonce() {
         <View style={styles.bloc}>
           <Text style={styles.sousTitre}>Mode de remise</Text>
           <View style={styles.remise}>
-            <Ionicons name="hand-left-outline" size={20} color={colors.mintDark} />
+            <Ionicons name="hand-left-outline" size={20} color={colors.marqueFonce} />
             <View style={{ flex: 1 }}>
               <Text style={type.headline}>Remise en main propre · {annonce.ville}</Text>
               <Text style={[type.small, { marginTop: 2 }]}>Rencontrez-vous dans un lieu public et vérifiez l’objet avant l’échange.</Text>
@@ -235,9 +234,9 @@ export default function FicheAnnonce() {
     <View style={styles.bloc}>
       <Text style={styles.sousTitre}>{cherche ? 'Recherché par' : 'Proposé par'}</Text>
       <View style={styles.auteur}>
-        <LinearGradient colors={colors.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.avatar}>
+        <View style={styles.avatar}>
           <Text style={styles.avatarTexte}>{annonce.auteur.charAt(0).toUpperCase()}</Text>
-        </LinearGradient>
+        </View>
         <View style={{ flex: 1 }}>
           <Text style={type.headline}>{estAMoi ? 'Toi' : annonce.auteur}</Text>
           <Text style={type.small}>{membre ? `${membre.nbAnnonces} annonce${membre.nbAnnonces > 1 ? 's' : ''}` : ' '}</Text>
@@ -246,7 +245,7 @@ export default function FicheAnnonce() {
       {pub && pub.nbAvis > 0 && pub.note != null ? (
         <View style={[styles.meta, { marginTop: space.md }]}>
           {[1, 2, 3, 4, 5].map((i) => (
-            <Ionicons key={i} name={pub.note! >= i - 0.25 ? 'star' : pub.note! >= i - 0.75 ? 'star-half' : 'star-outline'} size={16} color="#F5B301" />
+            <Ionicons key={i} name={pub.note! >= i - 0.25 ? 'star' : pub.note! >= i - 0.75 ? 'star-half' : 'star-outline'} size={16} color={colors.etoile} />
           ))}
           <Text style={[type.small, { marginLeft: 4, fontWeight: '700', color: colors.text }]}>{pub.note.toFixed(1).replace('.', ',')}</Text>
           <Text style={type.small}> · {pub.nbAvis} avis</Text>
@@ -326,42 +325,42 @@ export default function FicheAnnonce() {
 const styles = StyleSheet.create({
   contenu: { padding: space.lg, paddingTop: 56, paddingBottom: 140 },
   contenuLarge: { width: '100%', maxWidth: 1100, alignSelf: 'center', paddingTop: space.xl, paddingBottom: space.xxl },
-  photosCadre: { height: 320, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: '#E1E4E8', marginBottom: space.md },
-  vide: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  photosCadre: { height: 320, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.vignette, marginBottom: space.md },
+  vide: { flex: 1, backgroundColor: colors.vignette, alignItems: 'center', justifyContent: 'center' },
   boutonsPhoto: { position: 'absolute', top: 10, right: 10, flexDirection: 'row', gap: 8 },
   rondPhoto: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' },
   compteur: { position: 'absolute', bottom: 10, right: 10, flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(20,24,33,0.65)', borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 4 },
   compteurTexte: { color: colors.white, fontSize: 12, fontWeight: '700' },
   bloc: {
-    backgroundColor: '#FFFFFF', borderRadius: radius.lg, padding: space.lg, marginBottom: space.md,
-    borderWidth: 1, borderColor: 'rgba(92,102,122,0.12)',
-    shadowColor: colors.glassShadow, shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2,
+    backgroundColor: colors.carte, borderRadius: radius.lg, padding: space.lg, marginBottom: space.md,
+    borderWidth: 1, borderColor: colors.bord,
+    shadowColor: colors.ombre, shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2,
   },
   sousTitre: { fontSize: 17, fontWeight: '800', color: colors.text, marginBottom: space.md },
-  contrepartie: { marginTop: space.sm, fontSize: 21, fontWeight: '800', color: colors.mintDark },
+  contrepartie: { marginTop: space.sm, fontSize: 21, fontWeight: '800', color: colors.marqueFonce },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: space.sm },
-  recherche: { marginTop: space.lg, padding: space.md, borderRadius: radius.md, backgroundColor: colors.mintSoft, gap: 4 },
-  info: { flexDirection: 'row', paddingVertical: 9, borderTopWidth: 1, borderTopColor: 'rgba(92,102,122,0.1)' },
+  recherche: { marginTop: space.lg, padding: space.md, borderRadius: radius.md, backgroundColor: colors.marquePale, gap: 4 },
+  info: { flexDirection: 'row', paddingVertical: 9, borderTopWidth: 1, borderTopColor: colors.bord },
   infoCle: { flex: 1, fontSize: 14, color: colors.textMuted },
   infoValeur: { flex: 1, fontSize: 14, fontWeight: '700', color: colors.text },
   remise: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
   auteur: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  avatar: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
-  avatarTexte: { color: colors.white, fontSize: 21, fontWeight: '800' },
+  avatar: { backgroundColor: colors.avatar, width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  avatarTexte: { color: colors.surAvatar, fontSize: 21, fontWeight: '800' },
   actions: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
   btnEchange: {
     flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 54, borderRadius: radius.pill,
-    backgroundColor: colors.mintSoft, borderWidth: 1.5, borderColor: colors.mint,
+    backgroundColor: colors.marquePale, borderWidth: 1.5, borderColor: colors.marqueFonce,
   },
-  btnEchangeTexte: { fontSize: 14, fontWeight: '800', color: colors.mintDark },
+  btnEchangeTexte: { fontSize: 14, fontWeight: '800', color: colors.marqueFonce },
   barreBas: {
     position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xl,
-    backgroundColor: 'rgba(246,249,255,0.94)', borderTopWidth: 1, borderTopColor: colors.glassEdgeDark,
+    backgroundColor: colors.barre, borderTopWidth: 1, borderTopColor: colors.bord,
   },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: space.md },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.mintSoft, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
-  badgeTexte: { fontSize: 12, fontWeight: '800', color: colors.mintDark },
-  avis: { backgroundColor: '#F5F7FA', borderRadius: radius.sm, padding: space.sm },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.marquePale, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  badgeTexte: { fontSize: 12, fontWeight: '800', color: colors.marqueFonce },
+  avis: { backgroundColor: colors.vignette, borderRadius: radius.sm, padding: space.sm },
   liensSecu: { marginTop: space.xl, gap: 2 },
   lienSecu: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 },
   lienTexte: { fontSize: 14, color: colors.textSoft, fontWeight: '600', textDecorationLine: 'underline' },

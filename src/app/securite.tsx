@@ -21,7 +21,7 @@ export default function Securite() {
     <Ecran>
       <View style={{ height: space.xxl }} />
       <EnTete surtitre="ÉCHANGER SEREINEMENT" titre="Sécurité" />
-      <GlassCard strong>
+      <GlassCard>
         {CONSEILS.map((c, i) => (
           <View key={c.titre} style={[styles.ligne, i > 0 && styles.sep]}>
             <View style={styles.rond}><Ionicons name={c.icone} size={20} color={colors.accentDark} /></View>
@@ -38,6 +38,6 @@ export default function Securite() {
 
 const styles = StyleSheet.create({
   ligne: { flexDirection: 'row', gap: space.md, paddingVertical: space.md },
-  sep: { borderTopWidth: 1, borderTopColor: 'rgba(30,37,51,0.08)' },
-  rond: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1.5, borderColor: '#FFFFFF' },
+  sep: { borderTopWidth: 1, borderTopColor: colors.bord },
+  rond: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.marquePale },
 });

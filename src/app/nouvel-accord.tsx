@@ -41,13 +41,13 @@ export default function NouvelAccord() {
   return (
     <Ecran>
       <EnTete surtitre="MISE À JOUR" titre="Nos conditions ont changé" />
-      <GlassCard strong>
+      <GlassCard>
         <Text style={[type.body, { marginBottom: space.md }]}>
           Pour continuer à utiliser GORETROC avec ton compte, lis et accepte la nouvelle version. Voici ce qui change :
         </Text>
         {CHANGEMENTS.map((c) => (
           <View key={c} style={styles.point}>
-            <Ionicons name="ellipse" size={7} color={colors.mintDark} style={{ marginTop: 7 }} />
+            <Ionicons name="ellipse" size={7} color={colors.marqueFonce} style={{ marginTop: 7 }} />
             <Text style={[type.body, { flex: 1 }]}>{c}</Text>
           </View>
         ))}
@@ -87,7 +87,7 @@ export default function NouvelAccord() {
 const styles = StyleSheet.create({
   point: { flexDirection: 'row', gap: space.sm, marginBottom: space.sm },
   ligne: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 },
-  separateur: { borderTopWidth: 1, borderTopColor: 'rgba(16,35,29,0.07)' },
+  separateur: { borderTopWidth: 1, borderTopColor: colors.bord },
   supprimer: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', minHeight: 48 },
   supprimerTexte: { color: colors.danger, fontSize: 15, fontWeight: '600' },
 });

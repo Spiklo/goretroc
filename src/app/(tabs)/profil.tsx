@@ -3,7 +3,6 @@ import { useCallback, useState } from 'react';
 import { alerte } from '@/lib/alerte';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { GrilleAnnonces } from '@/components/AnnonceCard';
 import { Annonce, mesAnnonces } from '@/data/annonces';
@@ -37,7 +36,7 @@ export default function Profil() {
   }, [profil?.id]));
 
   const don = donStripePossible ? (
-    <GlassCard strong style={{ marginTop: space.xl }}>
+    <GlassCard style={{ marginTop: space.xl }}>
       <View style={styles.donTete}>
         <View style={styles.donIcone}><Ionicons name="heart" size={22} color={colors.danger} /></View>
         <View style={{ flex: 1 }}>
@@ -92,11 +91,11 @@ export default function Profil() {
   return (
     <Ecran>
       <EnTete surtitre="VOTRE ESPACE" titre="Profil" />
-      <GlassCard strong>
+      <GlassCard>
         <View style={styles.identite}>
-          <LinearGradient colors={colors.gradient} style={styles.avatar}>
+          <View style={styles.avatar}>
             <Text style={styles.avatarTexte}>{profil?.username.charAt(0).toUpperCase()}</Text>
-          </LinearGradient>
+          </View>
           <View style={{ flex: 1 }}>
             <Text style={type.title}>{profil?.username}</Text>
             <Text style={type.small}>
@@ -140,13 +139,13 @@ export default function Profil() {
 
 const styles = StyleSheet.create({
   ligne: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
-  separateur: { borderTopWidth: 1, borderTopColor: 'rgba(16,35,29,0.07)' },
+  separateur: { borderTopWidth: 1, borderTopColor: colors.bord },
   etape: { fontSize: 11, fontWeight: '700', color: colors.textMuted },
   identite: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  avatar: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
-  avatarTexte: { color: colors.onIce, fontSize: 24, fontWeight: '800' },
+  avatar: { backgroundColor: colors.avatar, width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
+  avatarTexte: { color: colors.surAvatar, fontSize: 24, fontWeight: '800' },
   donTete: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  donIcone: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.8)', borderWidth: 1.5, borderColor: '#FFFFFF' },
+  donIcone: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.marquePale },
   supprimer: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingVertical: 12 },
   supprimerTexte: { color: colors.danger, fontSize: 15, fontWeight: '600' },
 });

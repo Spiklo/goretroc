@@ -73,6 +73,6 @@ const styles = StyleSheet.create({
   ligne: { flexDirection: 'row', gap: space.md, marginBottom: space.md },
   tuile: { alignItems: 'center', gap: space.sm, paddingVertical: space.sm },
   rond: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1.5, borderColor: '#FFFFFF', borderBottomColor: colors.glassEdgeDark },
+    backgroundColor: colors.marquePale },
   label: { fontSize: 14, fontWeight: '700', color: colors.text, textAlign: 'center' },
 });

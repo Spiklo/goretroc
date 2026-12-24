@@ -55,7 +55,7 @@ export default function Moderation() {
       {liste === null ? <ActivityIndicator color={colors.accent} /> : liste.length === 0 ? (
         <Prochainement icone="checkmark-circle-outline" titre="Tout est traité" texte="Aucun signalement en attente." />
       ) : liste.map((s) => (
-        <GlassCard key={s.id} strong style={{ marginBottom: space.md }}>
+        <GlassCard key={s.id} style={{ marginBottom: space.md }}>
           <Text style={type.caption}>{quand(s.cree_le).toUpperCase()} · {s.nb_signalements > 1 ? `${s.nb_signalements} SIGNALEMENTS` : '1 SIGNALEMENT'}</Text>
           <Text style={[type.headline, { marginTop: 4 }]}>{s.motif}</Text>
           {s.details ? <Text style={[type.body, { marginTop: 4 }]}>« {s.details} »</Text> : null}
@@ -89,6 +89,6 @@ const styles = StyleSheet.create({
   infos: { marginTop: space.md, gap: 4 },
   lien: { fontSize: 14, fontWeight: '700', color: colors.text, textDecorationLine: 'underline' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.md },
-  action: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.7)', borderWidth: 1.5, borderColor: '#FFFFFF' },
+  action: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: colors.carte, borderWidth: 1.5, borderColor: colors.bord },
   actionTexte: { fontSize: 14, fontWeight: '700', color: colors.text },
 });
