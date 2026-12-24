@@ -1,44 +1,32 @@
-// Thème clair GORETROC « Glace & Menthe aurore » : verre glacé + une seule couleur vive pour les actions.
-// Ancien libellé : « verre glacé » (verre givré sur fond gris-bleu froid), comme l'icône GT.
-export const colors = {
-  // fond gris-bleu froid
-  bgTop: '#E4E7EE',
-  bgMid: '#CDD2DC',
-  bgBottom: '#BCC1CC',
-  auroraMint: '#FFFFFF', // halo de lumière haut-gauche
-  auroraSky: '#E9EFF8', // halo bleuté
-  auroraLilac: '#A7B0C1', // ombre froide en bas
-
-  // verre givré
-  glass: 'rgba(240,244,252,0.38)',
-  glassStrong: 'rgba(246,249,255,0.58)',
-  glassBorder: 'rgba(255,255,255,0.98)',
-  glassEdgeDark: 'rgba(92,102,122,0.28)',
-  glassShadow: '#3A4356',
-
-  // accent ardoise
-  accent: '#2E3647',
-  accentDark: '#1E2533',
-  // dégradé « glace » des boutons, puces actives et avatars (texte foncé dessus)
-  gradient: ['#FFFFFF', '#EEF2F9', '#D3D9E4'] as const,
-  onIce: '#1E2533',
-
-  // « Menthe aurore » : la couleur des actions (déposer, contacter, proposer un échange)
-  mint: '#14B8A6',
-  mintDark: '#0B7F73',
-  mintSoft: '#E3F8F4',
-  action: ['#3BE0BE', '#14B8A6', '#0E9FB5'] as const,
-  onAction: '#FFFFFF',
-
-  // texte
-  text: '#1E2533',
-  textSoft: '#4A5366',
-  textMuted: '#555E70',
-  white: '#FFFFFF',
-  danger: '#D93F4C',
+type Palette = Record<
+  'fond' | 'marque' | 'surMarque' | 'marqueFonce' | 'marquePale' | 'marqueVoile' | 'hero' | 'surHero' | 'heroBouton' | 'surHeroBouton'
+  | 'bord' | 'vignette' | 'nuit' | 'surNuit' | 'avatar' | 'surAvatar' | 'accent' | 'accentDark' | 'text' | 'textSoft' | 'textMuted' | 'ombre' | 'danger',
+  string
+>;
+const palettes: Record<string, Palette> = {
+  soleil: {
+    fond: '#F4F6FC', marque: '#FFC629', surMarque: '#141B41', marqueFonce: '#2A45C9', marquePale: '#E6EBFF', marqueVoile: 'rgba(42,69,201,0.20)',
+    hero: '#FFC629', surHero: '#141B41', heroBouton: '#141B41', surHeroBouton: '#FFFFFF',
+    bord: '#DDE2F0', vignette: '#E6EBFF', nuit: '#2A45C9', surNuit: '#FFC629', avatar: '#2A45C9', surAvatar: '#FFFFFF',
+    accent: '#141B41', accentDark: '#141B41', text: '#141B41', textSoft: '#434B6E', textMuted: '#5B6385', ombre: '#141B41', danger: '#C8202F',
+  },
+  corail: {
+    fond: '#FFF4F0', marque: '#FF6B3D', surMarque: '#2B0F33', marqueFonce: '#7A2482', marquePale: '#FBE3F1', marqueVoile: 'rgba(122,36,130,0.18)',
+    hero: '#FF6B3D', surHero: '#2B0F33', heroBouton: '#2B0F33', surHeroBouton: '#FFFFFF',
+    bord: '#F3DCD6', vignette: '#FFE1D6', nuit: '#5B1A66', surNuit: '#FF9A78', avatar: '#5B1A66', surAvatar: '#FFFFFF',
+    accent: '#2B0F33', accentDark: '#2B0F33', text: '#2B0F33', textSoft: '#5A4360', textMuted: '#705A75', ombre: '#2B0F33', danger: '#B8152E',
+  },
+  cobalt: {
+    fond: '#F3F3FD', marque: '#4A32F0', surMarque: '#FFFFFF', marqueFonce: '#3B23D6', marquePale: '#E7E4FF', marqueVoile: 'rgba(74,50,240,0.20)',
+    hero: '#4A32F0', surHero: '#FFFFFF', heroBouton: '#D2FA4B', surHeroBouton: '#15103F',
+    bord: '#DEDCF3', vignette: '#E7E4FF', nuit: '#15103F', surNuit: '#D2FA4B', avatar: '#D2FA4B', surAvatar: '#15103F',
+    accent: '#15103F', accentDark: '#15103F', text: '#15103F', textSoft: '#474266', textMuted: '#615C80', ombre: '#15103F', danger: '#CC1F3B',
+  },
 };
+const choix = (globalThis as { __THEME?: string }).__THEME ?? 'soleil';
+export const colors = { ...palettes[choix], carte: '#FFFFFF', champ: '#FFFFFF', barre: 'rgba(255,255,255,0.95)', white: '#FFFFFF', etoile: '#F5B301' };
 
-export const radius = { sm: 12, md: 18, lg: 28, xl: 36, pill: 999 };
+export const radius = { sm: 12, md: 16, lg: 22, xl: 28, pill: 999 };
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
 
 export const type = {
@@ -51,9 +39,9 @@ export const type = {
 };
 
 export const shadow = {
-  shadowColor: colors.glassShadow,
-  shadowOpacity: 0.22,
-  shadowRadius: 24,
-  shadowOffset: { width: 0, height: 14 },
-  elevation: 6,
+  shadowColor: colors.ombre,
+  shadowOpacity: 0.07,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 2,
 };

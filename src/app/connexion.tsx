@@ -108,7 +108,7 @@ export default function Connexion() {
         <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} hitSlop={10}
           accessibilityRole="button" accessibilityLabel="Fermer"
           style={{ alignSelf: 'flex-end', width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
-            backgroundColor: 'rgba(255,255,255,0.55)', borderWidth: 1.5, borderColor: '#FFFFFF', marginBottom: space.sm }}>
+            backgroundColor: colors.carte, borderWidth: 1.5, borderColor: colors.bord, marginBottom: space.sm }}>
           <Ionicons name="close" size={22} color={colors.text} />
         </Pressable>
         {modeRejoindre ? (

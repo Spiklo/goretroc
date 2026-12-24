@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Ecran, EnTete, Prochainement } from '@/components/Ecran';
@@ -36,9 +35,9 @@ export default function TrocExpress() {
           {ad.photos[0] ? (
             <Image source={{ uri: ad.photos[0] }} style={styles.visuel} resizeMode="cover" />
           ) : (
-            <LinearGradient colors={['#F4F6FB', '#DDE2EB', '#C6CCD8']} style={[styles.visuel, styles.centre]}>
+            <View style={[styles.visuel, styles.centre]}>
               <Ionicons name={ICONE_CATEGORIE[ad.categorie] ?? 'cube-outline'} size={64} color={colors.accentDark} />
-            </LinearGradient>
+            </View>
           )}
           <Text style={[type.caption, { marginTop: space.lg }]}>{labelType(ad.type).toUpperCase()} · {ad.ville.toUpperCase()}</Text>
           <Text style={[type.title, { marginTop: 4 }]}>{ad.titre}</Text>
@@ -57,7 +56,7 @@ export default function TrocExpress() {
 }
 
 const styles = StyleSheet.create({
-  visuel: { width: '100%', height: 240, borderRadius: radius.lg, backgroundColor: '#E1E4E8' },
+  visuel: { width: '100%', height: 240, borderRadius: radius.lg, backgroundColor: colors.vignette },
   centre: { alignItems: 'center', justifyContent: 'center' },
   contre: { marginTop: space.sm, fontSize: 18, fontWeight: '800', color: colors.accent },
 });

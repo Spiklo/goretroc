@@ -71,8 +71,8 @@ export default function Signaler() {
 
 const styles = StyleSheet.create({
   motif: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 11, paddingHorizontal: space.md, borderRadius: radius.md },
-  motifActif: { backgroundColor: 'rgba(255,255,255,0.75)' },
+  motifActif: { backgroundColor: colors.carte },
   zone: { minHeight: 80, textAlignVertical: 'top', padding: space.md, fontSize: 15, color: colors.text, marginTop: space.md, marginBottom: space.md,
-    backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: radius.md, borderWidth: 1.5, borderColor: '#FFFFFF', borderBottomColor: colors.glassEdgeDark },
+    backgroundColor: colors.carte, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.bord },
   bloquer: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.md },
 });

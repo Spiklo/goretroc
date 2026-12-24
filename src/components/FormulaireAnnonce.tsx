@@ -151,15 +151,15 @@ export function FormulaireAnnonce({
 const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '600', color: colors.textSoft, marginBottom: 6, marginLeft: 4 },
   photos: { flexDirection: 'row', gap: space.sm, marginBottom: space.lg },
-  vignette: { width: 92, height: 92, borderRadius: radius.md, backgroundColor: '#E1E4E8' },
-  ajout: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.textMuted, backgroundColor: colors.glass },
+  vignette: { width: 92, height: 92, borderRadius: radius.md, backgroundColor: colors.vignette },
+  ajout: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.textMuted, backgroundColor: colors.champ },
   retirer: { position: 'absolute', top: 4, right: 4, width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
   categories: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.lg },
-  cat: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: 'rgba(30,34,40,0.06)', borderWidth: 1.5, borderColor: 'transparent' },
-  catActive: { backgroundColor: '#FFFFFF', borderColor: colors.glassBorder, borderBottomColor: colors.glassEdgeDark, shadowColor: colors.glassShadow, shadowOpacity: 0.15, shadowRadius: 8, shadowOffset: { width: 0, height: 4 } },
+  cat: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: colors.vignette, borderWidth: 1.5, borderColor: 'transparent' },
+  catActive: { backgroundColor: colors.marquePale, borderColor: colors.marqueFonce },
   catTexte: { fontSize: 13, fontWeight: '600', color: colors.textSoft },
   zone: {
     minHeight: 110, textAlignVertical: 'top', padding: space.lg, fontSize: 16, color: colors.text, marginBottom: space.md,
-    backgroundColor: colors.glassStrong, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.glassBorder, borderBottomColor: colors.glassEdgeDark,
+    backgroundColor: colors.champ, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.bord,
   },
 });

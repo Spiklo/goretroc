@@ -20,15 +20,15 @@ export default function TabsLayoutWeb() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.mintDark,
+        tabBarActiveTintColor: colors.marqueFonce,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
         tabBarStyle: large ? { display: 'none' } : {
           position: 'absolute', left: 12, right: 12, bottom: 12, height: 66, paddingTop: 6, paddingBottom: 8,
           borderRadius: 33, borderTopWidth: 0,
-          backgroundColor: 'rgba(246,249,255,0.82)',
-          borderWidth: 2, borderColor: '#FFFFFF', borderBottomColor: colors.glassEdgeDark,
-          shadowColor: colors.glassShadow, shadowOpacity: 0.22, shadowRadius: 20, shadowOffset: { width: 0, height: 10 },
+          backgroundColor: colors.barre,
+          borderWidth: 1, borderColor: colors.bord,
+          shadowColor: colors.ombre, shadowOpacity: 0.22, shadowRadius: 20, shadowOffset: { width: 0, height: 10 },
           // @ts-expect-error propriété CSS propre au web
           backdropFilter: 'blur(20px) saturate(140%)',
         },

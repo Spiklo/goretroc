@@ -108,7 +108,7 @@ export default function Conversation() {
               style={styles.champ} multiline maxLength={2000} accessibilityLabel="Message" />
             <Pressable onPress={envoyer} disabled={envoi || !texte.trim()} style={[styles.envoyer, (!texte.trim() || envoi) && { opacity: 0.5 }]}
               accessibilityLabel="Envoyer">
-              {envoi ? <ActivityIndicator color={colors.accent} /> : <Ionicons name="arrow-up" size={20} color={colors.onIce} />}
+              {envoi ? <ActivityIndicator color={colors.accent} /> : <Ionicons name="arrow-up" size={20} color={colors.surMarque} />}
             </Pressable>
           </View>
         </KeyboardAvoidingView>
@@ -119,14 +119,14 @@ export default function Conversation() {
 
 const styles = StyleSheet.create({
   entete: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xl, paddingTop: 44, paddingBottom: space.md },
-  btnOptions: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.5)', borderWidth: 1.5, borderColor: '#FFFFFF' },
+  btnOptions: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.carte, borderWidth: 1.5, borderColor: colors.bord },
   bulle: { maxWidth: '80%', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, borderWidth: 1.5 },
-  moi: { alignSelf: 'flex-end', backgroundColor: '#FFFFFF', borderColor: '#FFFFFF', borderBottomRightRadius: 6 },
-  autre: { alignSelf: 'flex-start', backgroundColor: 'rgba(240,244,252,0.55)', borderColor: 'rgba(255,255,255,0.9)', borderBottomLeftRadius: 6 },
+  moi: { alignSelf: 'flex-end', backgroundColor: colors.marquePale, borderColor: colors.marquePale, borderBottomRightRadius: 6 },
+  autre: { alignSelf: 'flex-start', backgroundColor: colors.carte, borderColor: colors.bord, borderBottomLeftRadius: 6 },
   texte: { fontSize: 15, color: colors.text, lineHeight: 20 },
   heure: { fontSize: 11, color: colors.textMuted, marginTop: 3, alignSelf: 'flex-end' },
   saisie: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, padding: space.md, marginHorizontal: space.md, marginBottom: space.sm,
-    borderRadius: radius.lg, backgroundColor: 'rgba(246,249,255,0.6)', borderWidth: 2, borderColor: '#FFFFFF', borderBottomColor: colors.glassEdgeDark },
+    borderRadius: radius.lg, backgroundColor: colors.carte, borderWidth: 1, borderColor: colors.bord },
   champ: { flex: 1, fontSize: 16, color: colors.text, maxHeight: 120, paddingVertical: 8, paddingHorizontal: 6 },
-  envoyer: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#FFFFFF', borderBottomColor: colors.glassEdgeDark },
+  envoyer: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.marque },
 });

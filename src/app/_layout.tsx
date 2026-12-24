@@ -39,7 +39,7 @@ function Navigation() {
       <StatusBar style="dark" />
       <View style={{ flex: 1 }}>
         {large && !doitAccepter ? <BarreSite /> : null}
-        <Stack screenOptions={{ contentStyle: { backgroundColor: colors.bgTop } }}>
+        <Stack screenOptions={{ contentStyle: { backgroundColor: colors.fond } }}>
           <Stack.Protected guard={!doitAccepter} redirectTo="nouvel-accord">
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen

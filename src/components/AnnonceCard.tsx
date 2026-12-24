@@ -1,5 +1,4 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Annonce, contrepartie, ICONE_CATEGORIE, labelType } from '@/data/annonces';
@@ -19,7 +18,7 @@ export function AnnonceCard({ annonce, distance }: { annonce: Annonce; distance?
       accessibilityLabel={annonce.titre}
     >
       <View style={styles.carte}>
-        <LinearGradient colors={['#F4F6FB', '#D2D8E3']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.visuel}>
+        <View style={styles.visuel}>
           {photo ? (
             <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} resizeMode="cover" />
           ) : (
@@ -36,7 +35,7 @@ export function AnnonceCard({ annonce, distance }: { annonce: Annonce; distance?
           >
             <Ionicons name={fav ? 'heart' : 'heart-outline'} size={18} color={fav ? colors.danger : colors.text} />
           </Pressable>
-        </LinearGradient>
+        </View>
         <Text style={styles.titre} numberOfLines={2}>{annonce.titre}</Text>
         <Text style={styles.lieu} numberOfLines={1}>{annonce.ville}{distance != null ? ` · ${distance < 1 ? '< 1' : distance.toFixed(distance < 10 ? 1 : 0).replace('.', ',')} km` : ''}</Text>
         <Text style={styles.contrepartie} numberOfLines={1}>{contrepartie(annonce.type)}</Text>
@@ -65,13 +64,13 @@ export function GrilleAnnonces({ annonces, distanceDe }: { annonces: Annonce[]; 
 const styles = StyleSheet.create({
   wrap: { flex: 1 },
   carte: {
-    flex: 1, backgroundColor: '#FFFFFF', borderRadius: radius.lg, padding: 8, paddingBottom: space.md,
-    borderWidth: 1, borderColor: 'rgba(92,102,122,0.12)',
-    shadowColor: colors.glassShadow, shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 3,
+    flex: 1, backgroundColor: colors.carte, borderRadius: radius.lg, padding: 8, paddingBottom: space.md,
+    borderWidth: 1, borderColor: colors.bord,
+    shadowColor: colors.ombre, shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 3,
   },
   ligne: { flexDirection: 'row', gap: space.md, marginBottom: space.md },
   visuel: {
-    aspectRatio: 1, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center',
+    aspectRatio: 1, backgroundColor: colors.vignette, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center',
     marginBottom: space.md, overflow: 'hidden',
   },
   pill: {
@@ -85,7 +84,7 @@ const styles = StyleSheet.create({
   },
   titre: { ...type.headline, fontSize: 15, minHeight: 40, paddingHorizontal: 4 },
   lieu: { ...type.small, marginTop: 4, paddingHorizontal: 4 },
-  contrepartie: { marginTop: 6, fontSize: 14, fontWeight: '800', color: colors.mintDark, paddingHorizontal: 4 },
+  contrepartie: { marginTop: 6, fontSize: 14, fontWeight: '800', color: colors.marqueFonce, paddingHorizontal: 4 },
 });
 
 /** Petite carte pour les rangées qui défilent (autres annonces du membre, annonces similaires, vus récemment). */
@@ -121,8 +120,8 @@ export function RangeeAnnonces({ titre, annonces }: { titre: string; annonces: A
 
 const mini = StyleSheet.create({
   carte: { width: 150 },
-  visuel: { width: 150, height: 150, borderRadius: radius.md, overflow: 'hidden', backgroundColor: '#E6E9EF', alignItems: 'center', justifyContent: 'center' },
+  visuel: { width: 150, height: 150, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.vignette, alignItems: 'center', justifyContent: 'center' },
   titre: { marginTop: 6, fontSize: 14, fontWeight: '600', color: colors.text, minHeight: 36 },
-  contrepartie: { fontSize: 14, fontWeight: '800', color: colors.mintDark, marginTop: 2 },
+  contrepartie: { fontSize: 14, fontWeight: '800', color: colors.marqueFonce, marginTop: 2 },
   lieu: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
 });

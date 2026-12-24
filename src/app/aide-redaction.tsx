@@ -39,6 +39,6 @@ export default function AideRedaction() {
 const styles = StyleSheet.create({
   zone: {
     minHeight: 110, textAlignVertical: 'top', padding: space.lg, fontSize: 16, color: colors.text, marginBottom: space.md,
-    backgroundColor: colors.glassStrong, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.glassBorder, borderBottomColor: colors.glassEdgeDark,
+    backgroundColor: colors.champ, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.bord,
   },
 });

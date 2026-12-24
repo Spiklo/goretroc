@@ -41,7 +41,7 @@ export default function ProposerEchange() {
     finally { setEnvoi(null); }
   }
 
-  if (chargement) return <Ecran><ActivityIndicator style={{ marginTop: 140 }} color={colors.mint} /></Ecran>;
+  if (chargement) return <Ecran><ActivityIndicator style={{ marginTop: 140 }} color={colors.marque} /></Ecran>;
 
   return (
     <Ecran>
@@ -66,7 +66,7 @@ export default function ProposerEchange() {
                 <Text style={type.headline} numberOfLines={1}>{m.titre}</Text>
                 <Text style={type.small}>{labelType(m.type)} · {m.ville}</Text>
               </View>
-              {envoi === m.id ? <ActivityIndicator color={colors.mint} /> : <Ionicons name="swap-horizontal" size={22} color={colors.mintDark} />}
+              {envoi === m.id ? <ActivityIndicator color={colors.marque} /> : <Ionicons name="swap-horizontal" size={22} color={colors.marqueFonce} />}
             </Pressable>
           ))}
         </>
@@ -78,8 +78,8 @@ export default function ProposerEchange() {
 const styles = StyleSheet.create({
   ligne: {
     flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, marginBottom: space.md,
-    backgroundColor: '#FFFFFF', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(92,102,122,0.12)',
+    backgroundColor: colors.carte, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.bord,
   },
-  vignette: { width: 60, height: 60, borderRadius: radius.sm, backgroundColor: '#E6E9EF' },
+  vignette: { width: 60, height: 60, borderRadius: radius.sm, backgroundColor: colors.vignette },
   vide: { alignItems: 'center', justifyContent: 'center' },
 });

@@ -28,9 +28,9 @@ export function Tendances({ annonces, onChoisir }: { annonces: Annonce[]; onChoi
           {l.map((t) => (
             <Pressable key={t.c} onPress={() => onChoisir(t.c)} style={styles.tuile} accessibilityRole="button" accessibilityLabel={`Voir ${t.c}`}>
               {t.photo ? <Image source={{ uri: t.photo }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : (
-                <LinearGradient colors={['#1A3B42', '#0B1D24']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.centre]}>
-                  <Ionicons name={ICONE_CATEGORIE[t.c]} size={40} color="#7FE8D3" />
-                </LinearGradient>
+                <View style={[StyleSheet.absoluteFill, styles.centre]}>
+                  <Ionicons name={ICONE_CATEGORIE[t.c]} size={40} color={colors.surNuit} />
+                </View>
               )}
               <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.55)']} style={StyleSheet.absoluteFill} />
               <View style={styles.texte}>
@@ -47,7 +47,7 @@ export function Tendances({ annonces, onChoisir }: { annonces: Annonce[]; onChoi
 
 const styles = StyleSheet.create({
   ligne: { flexDirection: 'row', gap: space.md, marginBottom: space.md },
-  tuile: { flex: 1, aspectRatio: 1.15, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: '#0B1D24' },
+  tuile: { flex: 1, aspectRatio: 1.15, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.nuit },
   centre: { alignItems: 'center', justifyContent: 'center' },
   texte: { position: 'absolute', left: 12, right: 12, bottom: 10 },
   nom: { color: colors.white, fontSize: 17, fontWeight: '800', textShadowColor: 'rgba(0,0,0,0.4)', textShadowRadius: 6 },

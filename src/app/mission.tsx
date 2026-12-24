@@ -2,7 +2,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ecran } from '@/components/Ecran';
 import { GlassCard, GradientButton } from '@/components/Glass';
 import { colors, radius, space, type } from '@/theme';
@@ -21,10 +20,10 @@ export default function Mission() {
   return (
     <Ecran>
       <View style={{ height: space.xxl }} />
-      <LinearGradient colors={['#0B2A30', '#0B1D24']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+      <View style={styles.hero}>
         <Text style={styles.surtitre}>NOTRE MISSION</Text>
         <Text style={styles.citation}>« Faire circuler les bonnes choses entre voisins, pour que chacun vive mieux, sans dépenser plus. »</Text>
-      </LinearGradient>
+      </View>
 
       <GlassCard strong style={{ marginBottom: space.xl }}>
         <Text style={type.title}>Le bon pour tous, tout près de chez toi</Text>
@@ -36,7 +35,7 @@ export default function Mission() {
       <Text style={[type.caption, { marginBottom: space.md }]}>NOS ENGAGEMENTS</Text>
       {ENGAGEMENTS.map((e) => (
         <View key={e.titre} style={styles.ligne}>
-          <View style={styles.rond}><Ionicons name={e.icone} size={22} color={colors.mintDark} /></View>
+          <View style={styles.rond}><Ionicons name={e.icone} size={22} color={colors.marqueFonce} /></View>
           <View style={{ flex: 1 }}>
             <Text style={type.headline}>{e.titre}</Text>
             <Text style={[type.body, { marginTop: 2 }]}>{e.texte}</Text>
@@ -52,9 +51,9 @@ export default function Mission() {
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: radius.xl, padding: space.xl, marginBottom: space.xl },
-  surtitre: { fontSize: 12, fontWeight: '800', letterSpacing: 1.4, color: '#7FE8D3' },
+  hero: { backgroundColor: colors.nuit, borderRadius: radius.xl, padding: space.xl, marginBottom: space.xl },
+  surtitre: { fontSize: 12, fontWeight: '800', letterSpacing: 1.4, color: colors.surNuit },
   citation: { fontSize: 25, lineHeight: 33, fontWeight: '800', color: colors.white, marginTop: space.sm },
-  ligne: { flexDirection: 'row', gap: space.md, padding: space.lg, marginBottom: space.md, backgroundColor: '#FFFFFF', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(92,102,122,0.12)' },
-  rond: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.mintSoft, alignItems: 'center', justifyContent: 'center' },
+  ligne: { flexDirection: 'row', gap: space.md, padding: space.lg, marginBottom: space.md, backgroundColor: colors.carte, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.bord },
+  rond: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.marquePale, alignItems: 'center', justifyContent: 'center' },
 });

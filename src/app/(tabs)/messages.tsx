@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect } from 'expo-router';
 import { Ecran, EnTete, Prochainement } from '@/components/Ecran';
 import { GlassCard, GradientButton } from '@/components/Glass';
@@ -49,9 +48,9 @@ export default function Messages() {
           {convs.map((c, i) => (
             <Pressable key={c.id} onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: c.id } })}
               style={[styles.ligne, i > 0 && styles.sep]} accessibilityRole="button" accessibilityLabel={`Conversation avec ${c.autreNom}`}>
-              <LinearGradient colors={colors.gradient} style={styles.avatar}>
+              <View style={styles.avatar}>
                 <Text style={styles.initiale}>{c.autreNom.charAt(0).toUpperCase()}</Text>
-              </LinearGradient>
+              </View>
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.sm }}>
                   <Text style={[type.headline, { fontSize: 15, flex: 1 }]} numberOfLines={1}>{c.autreNom}</Text>
@@ -71,7 +70,7 @@ export default function Messages() {
 
 const styles = StyleSheet.create({
   ligne: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
-  sep: { borderTopWidth: 1, borderTopColor: 'rgba(30,37,51,0.08)' },
-  avatar: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#FFFFFF' },
-  initiale: { color: colors.onIce, fontSize: 18, fontWeight: '800' },
+  sep: { borderTopWidth: 1, borderTopColor: colors.bord },
+  avatar: { backgroundColor: colors.avatar, width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.bord },
+  initiale: { color: colors.surAvatar, fontSize: 18, fontWeight: '800' },
 });

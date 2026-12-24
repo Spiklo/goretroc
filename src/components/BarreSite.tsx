@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useGlobalSearchParams, usePathname } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { CATEGORIES } from '@/data/annonces';
@@ -43,17 +42,17 @@ export function BarreSite() {
         </Pressable>
 
         <Pressable onPress={() => router.navigate('/deposer')} accessibilityRole="button">
-          <LinearGradient colors={colors.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.deposer}>
-            <Ionicons name="add-circle-outline" size={18} color={colors.onAction} />
+          <View style={styles.deposer}>
+            <Ionicons name="add-circle-outline" size={18} color={colors.surMarque} />
             <Text style={styles.deposerTexte}>Déposer une annonce</Text>
-          </LinearGradient>
+          </View>
         </Pressable>
 
         <View style={styles.recherche}>
           <TextInput value={saisie} onChangeText={setSaisie} onSubmitEditing={chercher} placeholder="Rechercher sur GORETROC"
             placeholderTextColor={colors.textMuted} style={styles.input} returnKeyType="search" accessibilityLabel="Rechercher une annonce" />
           <Pressable onPress={chercher} style={styles.loupe} accessibilityLabel="Lancer la recherche">
-            <Ionicons name="search" size={17} color={colors.white} />
+            <Ionicons name="search" size={17} color={colors.surMarque} />
           </Pressable>
         </View>
 
@@ -83,8 +82,8 @@ export function BarreSite() {
 
 const styles = StyleSheet.create({
   barre: {
-    backgroundColor: 'rgba(246,249,255,0.9)', borderBottomWidth: 1, borderBottomColor: colors.glassEdgeDark,
-    shadowColor: colors.glassShadow, shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, zIndex: 10,
+    backgroundColor: colors.barre, borderBottomWidth: 1, borderBottomColor: colors.bord,
+    shadowColor: colors.ombre, shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, zIndex: 10,
     // @ts-expect-error propriété CSS propre au web
     backdropFilter: 'blur(18px) saturate(140%)',
   },
@@ -92,16 +91,16 @@ const styles = StyleSheet.create({
   marque: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   logo: { width: 38, height: 38, borderRadius: 10 },
   nom: { fontSize: 20, fontWeight: '800', letterSpacing: 1.5, color: colors.text },
-  deposer: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, height: 40, borderRadius: radius.sm, shadowColor: '#0E9F8E', shadowOpacity: 0.3, shadowRadius: 10, shadowOffset: { width: 0, height: 4 } },
-  deposerTexte: { fontSize: 14, fontWeight: '800', color: colors.onAction },
-  recherche: { flex: 1, flexDirection: 'row', alignItems: 'center', height: 42, borderRadius: radius.sm, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: colors.glassEdgeDark, paddingLeft: 14, paddingRight: 4 },
+  deposer: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.marque, paddingHorizontal: 16, height: 40, borderRadius: radius.sm },
+  deposerTexte: { fontSize: 14, fontWeight: '800', color: colors.surMarque },
+  recherche: { flex: 1, flexDirection: 'row', alignItems: 'center', height: 42, borderRadius: radius.sm, backgroundColor: colors.carte, borderWidth: 1, borderColor: colors.bord, paddingLeft: 14, paddingRight: 4 },
   input: { flex: 1, fontSize: 15, color: colors.text, height: '100%' },
-  loupe: { width: 34, height: 34, borderRadius: 9, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
+  loupe: { width: 34, height: 34, borderRadius: 9, backgroundColor: colors.marque, alignItems: 'center', justifyContent: 'center' },
   liens: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   lien: { alignItems: 'center', minWidth: 64 },
   lienTexte: { fontSize: 12, fontWeight: '600', color: colors.textSoft, marginTop: 2 },
   cats: { width: '100%', maxWidth: LARGEUR_SITE, alignSelf: 'center' },
   catsContenu: { paddingHorizontal: space.xl, gap: space.xl, paddingBottom: 10 },
   cat: { fontSize: 14, fontWeight: '600', color: colors.textSoft, paddingVertical: 4 },
-  catActive: { color: colors.mintDark, fontWeight: '800', textDecorationLine: 'underline' },
+  catActive: { color: colors.marqueFonce, fontWeight: '800', textDecorationLine: 'underline' },
 });

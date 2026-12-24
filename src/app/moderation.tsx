@@ -89,6 +89,6 @@ const styles = StyleSheet.create({
   infos: { marginTop: space.md, gap: 4 },
   lien: { fontSize: 14, fontWeight: '700', color: colors.text, textDecorationLine: 'underline' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.md },
-  action: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.7)', borderWidth: 1.5, borderColor: '#FFFFFF' },
+  action: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: radius.pill, backgroundColor: colors.carte, borderWidth: 1.5, borderColor: colors.bord },
   actionTexte: { fontSize: 14, fontWeight: '700', color: colors.text },
 });

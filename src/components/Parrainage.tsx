@@ -19,7 +19,7 @@ export function Parrainage() {
   return (
     <GlassCard strong style={{ marginTop: space.xl }}>
       <View style={styles.tete}>
-        <View style={styles.rond}><Ionicons name="people" size={22} color={colors.mintDark} /></View>
+        <View style={styles.rond}><Ionicons name="people" size={22} color={colors.marqueFonce} /></View>
         <View style={{ flex: 1 }}>
           <Text style={type.headline}>Invite un voisin</Text>
           <Text style={type.small}>{nb == null ? ' ' : nb === 0 ? 'Personne encore : lance-toi !' : `${nb} voisin${nb > 1 ? 's' : ''} inscrit${nb > 1 ? 's' : ''} grâce à toi`}</Text>
@@ -33,5 +33,5 @@ export function Parrainage() {
 
 const styles = StyleSheet.create({
   tete: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  rond: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.mintSoft, alignItems: 'center', justifyContent: 'center' },
+  rond: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.marquePale, alignItems: 'center', justifyContent: 'center' },
 });

@@ -37,7 +37,7 @@ export default function LaisserAvis() {
         <View style={styles.etoiles}>
           {[1, 2, 3, 4, 5].map((i) => (
             <Pressable key={i} onPress={() => setNote(i)} hitSlop={6} accessibilityRole="button" accessibilityLabel={`${i} étoile${i > 1 ? 's' : ''}`}>
-              <Ionicons name={note >= i ? 'star' : 'star-outline'} size={42} color="#F5B301" />
+              <Ionicons name={note >= i ? 'star' : 'star-outline'} size={42} color={colors.etoile} />
             </Pressable>
           ))}
         </View>
@@ -45,7 +45,7 @@ export default function LaisserAvis() {
         <TextInput value={texte} onChangeText={setTexte} multiline maxLength={300} placeholder="Un mot sur l’échange (facultatif)"
           placeholderTextColor={colors.textMuted} style={styles.zone} accessibilityLabel="Commentaire" />
         <Text style={[type.small, { textAlign: 'right', marginBottom: space.lg }]}>{texte.length}/300</Text>
-        {envoi ? <ActivityIndicator color={colors.mint} /> : <GradientButton label="Publier mon avis" onPress={envoyer} />}
+        {envoi ? <ActivityIndicator color={colors.marque} /> : <GradientButton label="Publier mon avis" onPress={envoyer} />}
         <Text style={[type.small, { textAlign: 'center', marginTop: space.md }]}>Ton avis est public et signé de ton pseudo. Reste respectueux.</Text>
       </GlassCard>
     </Ecran>
@@ -54,5 +54,5 @@ export default function LaisserAvis() {
 
 const styles = StyleSheet.create({
   etoiles: { flexDirection: 'row', justifyContent: 'center', gap: 6, marginBottom: space.sm },
-  zone: { minHeight: 100, borderRadius: radius.md, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: 'rgba(92,102,122,0.18)', padding: space.md, fontSize: 15, color: colors.text, marginTop: space.lg, textAlignVertical: 'top' },
+  zone: { minHeight: 100, borderRadius: radius.md, backgroundColor: colors.carte, borderWidth: 1, borderColor: colors.bord, padding: space.md, fontSize: 15, color: colors.text, marginTop: space.lg, textAlignVertical: 'top' },
 });

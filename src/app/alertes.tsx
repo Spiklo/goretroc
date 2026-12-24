@@ -51,19 +51,19 @@ export default function MesAlertes() {
           <Text style={[type.body, { textAlign: 'center', marginBottom: space.lg }]}>Connecte-toi pour enregistrer tes recherches et voir les nouvelles annonces.</Text>
           <GradientButton label="Se connecter" onPress={() => router.push('/connexion')} />
         </GlassCard>
-      ) : chargement ? <ActivityIndicator color={colors.mint} style={{ marginTop: space.xl }} /> : alertes.length === 0 ? (
+      ) : chargement ? <ActivityIndicator color={colors.marque} style={{ marginTop: space.xl }} /> : alertes.length === 0 ? (
         <GlassCard strong>
-          <Ionicons name="notifications-outline" size={34} color={colors.mintDark} style={{ alignSelf: 'center', marginBottom: space.sm }} />
+          <Ionicons name="notifications-outline" size={34} color={colors.marqueFonce} style={{ alignSelf: 'center', marginBottom: space.sm }} />
           <Text style={[type.headline, { textAlign: 'center' }]}>Aucune alerte pour l’instant</Text>
           <Text style={[type.body, { textAlign: 'center', marginTop: space.sm }]}>Fais une recherche sur l’accueil (un mot, une catégorie, un rayon), puis touche « Créer une alerte ».</Text>
         </GlassCard>
       ) : alertes.map((a) => (
         <View key={a.id} style={styles.ligne}>
           <Pressable onPress={() => ouvrir(a)} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md }} accessibilityRole="button">
-            <View style={styles.rond}><Ionicons name="notifications" size={20} color={colors.mintDark} /></View>
+            <View style={styles.rond}><Ionicons name="notifications" size={20} color={colors.marqueFonce} /></View>
             <View style={{ flex: 1 }}>
               <Text style={type.headline} numberOfLines={1}>{a.label}</Text>
-              <Text style={[type.small, a.nouvelles > 0 && { color: colors.mintDark, fontWeight: '800' }]}>
+              <Text style={[type.small, a.nouvelles > 0 && { color: colors.marqueFonce, fontWeight: '800' }]}>
                 {a.nouvelles > 0 ? `${a.nouvelles >= 30 ? '30+' : a.nouvelles} nouvelle${a.nouvelles > 1 ? 's' : ''} annonce${a.nouvelles > 1 ? 's' : ''}` : 'Rien de nouveau'}
               </Text>
             </View>
@@ -81,7 +81,7 @@ export default function MesAlertes() {
 const styles = StyleSheet.create({
   ligne: {
     flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, marginBottom: space.md,
-    backgroundColor: '#FFFFFF', borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(92,102,122,0.12)',
+    backgroundColor: colors.carte, borderRadius: radius.lg, borderWidth: 1, borderColor: colors.bord,
   },
-  rond: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.mintSoft, alignItems: 'center', justifyContent: 'center' },
+  rond: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.marquePale, alignItems: 'center', justifyContent: 'center' },
 });

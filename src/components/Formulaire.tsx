@@ -69,18 +69,18 @@ const styles = StyleSheet.create({
   label: { fontSize: 13, fontWeight: '600', color: colors.textSoft, marginBottom: 6, marginLeft: 4 },
   champ: {
     flexDirection: 'row', alignItems: 'center', gap: space.sm, height: 52, paddingHorizontal: space.lg,
-    backgroundColor: colors.glassStrong, borderRadius: radius.md, borderWidth: 1.5,
-    borderColor: colors.glassBorder, borderBottomColor: colors.glassEdgeDark,
+    backgroundColor: colors.champ, borderRadius: radius.md, borderWidth: 1.5,
+    borderColor: colors.bord,
   },
   input: { flex: 1, fontSize: 16, color: colors.text },
   case: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start', marginVertical: space.sm },
   boite: {
     width: 24, height: 24, borderRadius: 7, borderWidth: 1.5, borderColor: colors.textMuted,
-    alignItems: 'center', justifyContent: 'center', backgroundColor: colors.glassStrong, marginTop: 1,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: colors.champ, marginTop: 1,
   },
   boiteCochee: { backgroundColor: colors.accent, borderColor: colors.accent },
   segment: {
-    flexDirection: 'row', backgroundColor: 'rgba(30,34,40,0.06)', borderRadius: radius.pill, padding: 4, marginBottom: space.lg,
+    flexDirection: 'row', backgroundColor: colors.vignette, borderRadius: radius.pill, padding: 4, marginBottom: space.lg,
   },
   segItem: { flex: 1, paddingVertical: 10, borderRadius: radius.pill, alignItems: 'center' },
   segActif: { backgroundColor: colors.white, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },

@@ -38,6 +38,6 @@ export default function Securite() {
 
 const styles = StyleSheet.create({
   ligne: { flexDirection: 'row', gap: space.md, paddingVertical: space.md },
-  sep: { borderTopWidth: 1, borderTopColor: 'rgba(30,37,51,0.08)' },
-  rond: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.85)', borderWidth: 1.5, borderColor: '#FFFFFF' },
+  sep: { borderTopWidth: 1, borderTopColor: colors.bord },
+  rond: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.marquePale },
 });
