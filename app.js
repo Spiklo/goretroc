@@ -55,13 +55,15 @@ function publish(){
  if(!currentUser){authModal("Connectez-vous pour publier une annonce.");return;}
  openModal(`<span class="eyebrow">FAITES CIRCULER</span><h2 id="modalTitle">Déposer une annonce</h2><form id="listingForm">
  <label class="form-label">Titre de l’annonce *</label><input class="field" name="title" maxlength="60" required placeholder="Ex. : Vélo, cours de guitare…">
- <div class="form-grid"><div><label class="form-label">Catégorie *</label><select class="field" name="category"><option>Troc</option><option>Objets</option><option>Services</option><option>Don</option></select></div>
+ <div class="form-grid"><div><label class="form-label">Catégorie *</label><select class="field" name="category"><option value="Troc">Troc (échange)</option><option>Objets</option><option>Services</option><option>Don</option></select></div>
  <div><label class="form-label">Type</label><select class="field" name="kind"><option>Objet</option><option>Service</option></select></div></div>
  <label class="form-label">Ce que vous proposez / recherchez *</label><textarea class="field field-area" name="description" required maxlength="350" placeholder="Décrivez votre annonce et ce que vous souhaitez en échange…"></textarea>
- <div class="form-grid"><div><label class="form-label">Ville *</label><input class="field" name="location" value="Aubervilliers" required maxlength="120"></div>
- <div><label class="form-label">Code postal</label><input class="field" name="postal_code" maxlength="10" inputmode="numeric" placeholder="93300"></div></div>
+ <div class="form-grid"><div><label class="form-label" for="listingPostal">Code postal</label><input class="field" id="listingPostal" name="postal_code" maxlength="5" inputmode="numeric" autocomplete="postal-code" placeholder="93300" aria-describedby="cityHelp"></div>
+ <div><label class="form-label" for="listingCity">Ville *</label><input class="field" id="listingCity" name="location" required maxlength="120" autocomplete="address-level2" placeholder="Votre ville"></div></div>
+ <p class="form-help" id="cityHelp" role="status"></p><div class="city-choices" id="cityChoices"></div>
  <label class="form-label">Photo (facultative, 5 Mo maximum)</label><input class="field" type="file" name="image" accept="image/*">
  <div class="form-actions"><button type="button" class="secondary-btn" id="cancelPublish">Annuler</button><button class="primary-btn" type="submit">Publier l’annonce</button></div></form>`);
+ window.GORETROC_FORMULAIRE.relierCodePostalEtVille({code:document.getElementById("listingPostal"),ville:document.getElementById("listingCity"),aide:document.getElementById("cityHelp"),choix:document.getElementById("cityChoices")});
  document.getElementById("cancelPublish").onclick=closeModal;
  document.getElementById("listingForm").onsubmit=async e=>{
   e.preventDefault();const f=new FormData(e.target);const submit=e.target.querySelector('[type="submit"]');submit.disabled=true;submit.textContent="Publication…";
