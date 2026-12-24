@@ -56,6 +56,8 @@ function Navigation() {
             <Stack.Screen name="modifier/[id]" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
             <Stack.Screen name="moderation" options={{ title: '', headerTransparent: true, headerBackTitle: 'Profil', headerTintColor: colors.accentDark }} />
             <Stack.Screen name="express" options={{ title: '', headerTransparent: true, headerBackTitle: 'Accueil', headerTintColor: colors.accentDark }} />
+            <Stack.Screen name="autour" options={{ title: '', headerTransparent: true, headerBackTitle: 'Accueil', headerTintColor: colors.accentDark }} />
+            <Stack.Screen name="dons" options={{ title: '', headerTransparent: true, headerBackTitle: 'Accueil', headerTintColor: colors.accentDark }} />
             <Stack.Screen name="aide-redaction" options={{ title: '', headerTransparent: true, headerBackTitle: 'Accueil', headerTintColor: colors.accentDark }} />
             <Stack.Screen name="securite" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />
             <Stack.Screen name="proposer/[id]" options={{ title: '', headerTransparent: true, headerBackTitle: 'Retour', headerTintColor: colors.accentDark }} />

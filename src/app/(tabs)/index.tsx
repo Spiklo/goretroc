@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { alerte } from '@/lib/alerte';
-import { ActivityIndicator, Image, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -14,13 +14,13 @@ import { creerAlerte, listerAlertes, nouveautes } from '@/data/alertes';
 import { filtresAlerte } from '@/lib/ouvertureAlerte';
 import { lireVus } from '@/lib/vus';
 import { useSession } from '@/state/session';
-import { Annonce, CATEGORIES, Categorie, distanceKm, maPosition, PAR_PAGE, rechercherAnnonces, TYPES, TypeAnnonce } from '@/data/annonces';
+import { Annonce, CATEGORIES, Categorie, distanceKm, PAR_PAGE, rechercherAnnonces, TYPES, TypeAnnonce } from '@/data/annonces';
 import { messageErreur, supabase } from '@/lib/supabase';
 import { useBlocages } from '@/state/blocages';
 import { ActionDecouvrir, Decouvrir } from '@/components/Decouvrir';
+import { Puce } from '@/components/Puce';
+import { RAYONS } from '@/lib/rayons';
 import { colors, radius, space, type } from '@/theme';
-
-const RAYONS = [5, 10, 25, 50];
 
 export default function Accueil() {
   const { bloques } = useBlocages();
@@ -35,12 +35,9 @@ export default function Accueil() {
   const [categorie, setCategorie] = useState<Categorie | null>(null);
   const [saisie, setSaisie] = useState('');
   const [recherche, setRecherche] = useState('');
-  const [position, setPosition] = useState<{ lat: number; lng: number } | null>(null);
   const [rayon, setRayon] = useState<number | null>(null);
-  // centre de l'alerte ouverte : gardé à part de la vraie position, que « Autour de moi » continue d'utiliser
-  const [centreAlerte, setCentreAlerte] = useState<{ lat: number; lng: number } | null>(null);
-  const centre = centreAlerte ?? position;
-  const [localise, setLocalise] = useState(false);
+  // centre et rayon viennent d'une alerte ouverte ; la recherche autour de soi a sa propre page (/autour)
+  const [centre, setCentre] = useState<{ lat: number; lng: number } | null>(null);
   const demande = useRef(0);
   const large = useEcranLarge();
   // la barre du haut du site envoie la recherche et la catégorie dans l'adresse
@@ -74,10 +71,10 @@ export default function Accueil() {
       const f = filtresAlerte(trouvee);
       setSaisie(f.q ?? ''); setRecherche(f.q ?? '');
       setCategorie(f.categorie); setTypeF(f.type);
-      setCentreAlerte(f.position); setRayon(f.rayonKm);
+      setCentre(f.position); setRayon(f.rayonKm);
     }).catch((e) => {
       if (annule) return;
-      setCentreAlerte(null); setRayon(null);
+      setCentre(null); setRayon(null);
       alerte('Alerte', `Impossible de retrouver la zone de cette alerte : les résultats viennent de partout. ${messageErreur(e)}`);
     }).finally(() => { if (!annule) setAlerteAppliquee(cleAlerte); });
     return () => { annule = true; };
@@ -135,24 +132,9 @@ export default function Accueil() {
     finally { setCreationAlerte(false); }
   }
 
-  async function autourDeMoi(km: number | null) {
-    if (km == null) { setCentreAlerte(null); setRayon(null); return; }
-    if (!position) {
-      setLocalise(true);
-      try {
-        const p = await maPosition();
-        if (!p) { alerte('Position', Platform.OS === 'web' ? 'Safari doit pouvoir utiliser ta position : touche « Autoriser » quand il le demande. Si tu as refusé, va dans Réglages › Safari › Position et choisis « Demander ».' : 'Autorise la localisation dans Réglages pour chercher autour de toi.'); return; }
-        setPosition(p);
-      } catch { alerte('Position', 'Impossible de trouver ta position pour le moment.'); return; }
-      finally { setLocalise(false); }
-    }
-    setCentreAlerte(null);
-    setRayon(km);
-  }
-
   function decouvrir(a: ActionDecouvrir) {
-    if (a === 'autour') autourDeMoi(10);
-    else if (a === 'dons') { setTypeF('Don'); setCategorie(null); }
+    if (a === 'autour') router.push('/autour');
+    else if (a === 'dons') router.push('/dons');
     else if (a === 'express') router.push('/express');
     else if (a === 'redaction') router.push('/aide-redaction');
     else if (a === 'securite') router.push('/securite');
@@ -161,17 +143,8 @@ export default function Accueil() {
   const visibles = annonces.filter((a) => !bloques.includes(a.user_id));
   const distanceDe = centre ? (a: Annonce) => (a.lat != null && a.lng != null ? distanceKm(centre, { lat: a.lat, lng: a.lng }) : null) : undefined;
 
-  const puce = (actif: boolean, label: string, onPress: () => void) => (
-    <Pressable key={label} onPress={onPress} accessibilityState={{ selected: actif }}>
-      {actif ? (
-        <View style={[styles.chip, styles.chipActif]}>
-          <Text style={[styles.chipTexte, { color: colors.marqueFonce, fontWeight: '800' }]}>{label}</Text>
-        </View>
-      ) : (
-        <View style={[styles.chip, styles.chipVerre]}><Text style={styles.chipTexte}>{label}</Text></View>
-      )}
-    </Pressable>
-  );
+  const filtre = !!(recherche || categorie || typeF || rayon);
+  const nombre = chargement || attendAlerte || erreur || !visibles.length ? '' : ` (${visibles.length}${fin ? '' : '+'})`;
 
   return (
     <View style={{ flex: 1 }}>
@@ -220,45 +193,51 @@ export default function Accueil() {
             </Pressable>
           ) : null}
 
+          {!large ? (
+            <>
+              <Text style={styles.section}>Rechercher</Text>
+              <View style={styles.recherche}>
+                <Ionicons name="search" size={20} color={colors.textMuted} />
+                <TextInput value={saisie} onChangeText={setSaisie} placeholder="Objet, service, ville…"
+                  placeholderTextColor={colors.textMuted} style={styles.input} returnKeyType="search" clearButtonMode="while-editing"
+                  accessibilityLabel="Rechercher une annonce" />
+              </View>
+            </>
+          ) : null}
+
           <Decouvrir onAction={decouvrir} />
 
-          {!large ? <View style={styles.recherche}>
-            <Ionicons name="search" size={18} color={colors.textMuted} />
-            <TextInput value={saisie} onChangeText={setSaisie} placeholder="Un vélo, un coup de main, une ville…"
-              placeholderTextColor={colors.textMuted} style={styles.input} returnKeyType="search" clearButtonMode="while-editing"
-              accessibilityLabel="Rechercher une annonce" />
-          </View> : null}
+          {!large ? (
+            <>
+              <Text style={styles.section}>Catégories</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.defilant} contentContainerStyle={styles.defilantContenu}>
+                <Puce actif={categorie === null} label="Tout" onPress={() => setCategorie(null)} />
+                {CATEGORIES.map((c) => <Puce key={c} actif={categorie === c} label={c} onPress={() => setCategorie(c)} />)}
+              </ScrollView>
+            </>
+          ) : null}
 
-          <View style={styles.filtres}>
-            {puce(typeF === null, 'Tout voir', () => setTypeF(null))}
-            {TYPES.map((t) => puce(typeF === t.cle, t.label, () => setTypeF(t.cle)))}
-          </View>
-          {!large ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.defilant} contentContainerStyle={styles.defilantContenu}>
-            {puce(categorie === null, 'Toutes catégories', () => setCategorie(null))}
-            {CATEGORIES.map((c) => puce(categorie === c, c, () => setCategorie(c)))}
-          </ScrollView> : null}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.defilant, { marginBottom: space.xl }]} contentContainerStyle={styles.defilantContenu}>
-            <View style={styles.autour}>
-              {localise ? <ActivityIndicator size="small" color={colors.accent} /> : <Ionicons name="navigate-outline" size={15} color={colors.textSoft} />}
-              <Text style={styles.autourTexte}>Autour de moi</Text>
-            </View>
-            {puce(rayon === null, 'Partout', () => autourDeMoi(null))}
-            {RAYONS.map((k) => puce(rayon === k, `${k} km`, () => autourDeMoi(k)))}
+          <Text style={styles.section}>{recherche ? `Résultats pour « ${recherche} »` : categorie ?? 'Dernières annonces'}{nombre}</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.defilant} contentContainerStyle={styles.defilantContenu}>
+            <Puce actif={typeF === null} label="Tous types" onPress={() => setTypeF(null)} />
+            {TYPES.map((t) => <Puce key={t.cle} actif={typeF === t.cle} label={t.label} onPress={() => setTypeF(t.cle)} />)}
           </ScrollView>
+          {rayon ? (
+            <>
+              <Text style={[type.caption, { marginBottom: space.sm }]}>À MOINS DE {rayon} KM DU LIEU DE L’ALERTE</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.defilant} contentContainerStyle={styles.defilantContenu}>
+                <Puce actif={false} label="Partout" onPress={() => { setCentre(null); setRayon(null); }} />
+                {RAYONS.map((k) => <Puce key={k} actif={rayon === k} label={`${k} km`} onPress={() => setRayon(k)} />)}
+              </ScrollView>
+            </>
+          ) : null}
 
-          {!recherche && !categorie && !typeF && !rayon ? <View style={{ marginTop: -space.md, marginBottom: space.xl }}><RangeeAnnonces titre="Vus récemment" annonces={vus} /></View> : null}
-
-          {!recherche && !categorie && !typeF && !rayon && !chargement ? <Tendances annonces={annonces} onChoisir={(c) => setCategorie(c)} /> : null}
-
-          {recherche || categorie || typeF || rayon ? (
+          {filtre ? (
             <Pressable onPress={nouvelleAlerte} disabled={creationAlerte} style={styles.boutonAlerte} accessibilityRole="button">
               {creationAlerte ? <ActivityIndicator size="small" color={colors.marqueFonce} /> : <Ionicons name="notifications-outline" size={18} color={colors.marqueFonce} />}
               <Text style={styles.boutonAlerteTexte}>Créer une alerte pour cette recherche</Text>
             </Pressable>
           ) : null}
-
-          <Text style={type.caption}>{rayon ? `À MOINS DE ${rayon} KM${centreAlerte ? ' DU LIEU DE L’ALERTE' : ''}` : 'À DEUX PAS DE VOUS'}</Text>
-          <Text style={[type.title, { marginBottom: space.md }]}>{categorie ? categorie : recherche ? `Résultats pour « ${recherche} »` : 'À découvrir'}</Text>
 
           {chargement || attendAlerte ? (
             <ActivityIndicator color={colors.accent} style={{ marginTop: space.xl }} />
@@ -271,7 +250,7 @@ export default function Accueil() {
             <GlassCard>
               <Text style={[type.headline, { textAlign: 'center' }]}>Aucune annonce trouvée</Text>
               <Text style={[type.body, { textAlign: 'center', marginTop: 4 }]}>
-                {recherche || typeF || categorie || rayon ? 'Essaie un autre mot, un autre filtre ou un rayon plus grand.' : 'Sois la première personne à publier une annonce.'}
+                {filtre ? 'Essaie un autre mot, un autre filtre ou un rayon plus grand.' : 'Sois la première personne à publier une annonce.'}
               </Text>
             </GlassCard>
           ) : (
@@ -284,6 +263,9 @@ export default function Accueil() {
               ) : null}
             </>
           )}
+
+          {!filtre ? <View style={{ marginBottom: space.xl }}><RangeeAnnonces titre="Vus récemment" annonces={vus} /></View> : null}
+          {!filtre && !chargement ? <Tendances annonces={annonces} onChoisir={(c) => setCategorie(c)} /> : null}
 
           {large ? (
             <View style={styles.pied}>
@@ -318,21 +300,13 @@ const styles = StyleSheet.create({
   marque: { flexDirection: 'row', alignItems: 'center', marginBottom: space.xl },
   logo: { width: 40, height: 40, borderRadius: 11 },
   nom: { marginLeft: space.sm, fontSize: 20, fontWeight: '800', letterSpacing: 1.5, color: colors.text, flex: 1 },
+  section: { ...type.title, marginBottom: space.md },
   recherche: {
     flexDirection: 'row', alignItems: 'center', gap: space.sm,
     backgroundColor: colors.champ, borderColor: colors.bord, borderWidth: 1.5,
-    borderRadius: radius.pill, paddingHorizontal: space.lg, height: 50, marginBottom: space.md,
+    borderRadius: radius.md, paddingHorizontal: space.lg, height: 54, marginBottom: space.xl,
   },
   input: { flex: 1, fontSize: 16, color: colors.text },
-  filtres: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.sm },
-  defilant: { marginHorizontal: -space.xl, marginBottom: space.sm },
+  defilant: { marginHorizontal: -space.xl, marginBottom: space.xl, flexGrow: 0 },
   defilantContenu: { gap: space.sm, paddingHorizontal: space.xl, alignItems: 'center' },
-  autour: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 4 },
-  autourTexte: { fontSize: 13, fontWeight: '700', color: colors.textSoft },
-  don: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: space.xl, paddingVertical: 12 },
-  donTexte: { fontSize: 14, fontWeight: '700', color: colors.textSoft, textDecorationLine: 'underline' },
-  chip: { borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 8 },
-  chipActif: { backgroundColor: colors.marquePale, borderWidth: 1.5, borderColor: colors.marqueFonce },
-  chipVerre: { backgroundColor: colors.carte, borderWidth: 1.5, borderColor: colors.bord },
-  chipTexte: { fontSize: 13, fontWeight: '600', color: colors.textSoft },
 });
