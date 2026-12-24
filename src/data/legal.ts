@@ -1,7 +1,22 @@
-// Textes légaux GORETROC. Version liée à TERMS_VERSION (src/lib/supabase.ts).
+// Textes légaux GORETROC.
 export const EDITRICE = 'Malika Ben Alia';
 export const CONTACT_EMAIL = 'troc-france@outlook.fr'; // à remplacer par une adresse GORETROC si tu en crées une
 export const MAJ = '22 décembre 2026';
+
+/**
+ * Version des conditions, au format AAAA-MM-JJ (année-mois-jour).
+ * À avancer à chaque changement important des CGU ou de la confidentialité :
+ * les membres devront alors les accepter à nouveau (article 11 des CGU).
+ * Après tout changement de texte, `npm test` rappelle la marche à suivre.
+ */
+export const TERMS_VERSION = '2026-12-22';
+
+/** Résumé affiché aux membres qui doivent accepter à nouveau. À réécrire à chaque nouvelle TERMS_VERSION. */
+export const CHANGEMENTS: string[] = [
+  "Les avis après un échange, les badges et le parrainage ont maintenant leurs règles (article 7 des conditions générales).",
+  "Supprimer ton compte efface aussi tes alertes et tes avis (article 9).",
+  "La politique de confidentialité précise les services utilisés (GitHub, OpenStreetMap, Stripe) et ce qui reste seulement sur ton appareil.",
+];
 
 export type Section = { titre: string; texte: string };
 

@@ -19,9 +19,6 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   },
 });
 
-/** Version des CGU acceptées. À changer à chaque modification des conditions. */
-export const TERMS_VERSION = '2026-12-21';
-
 export type Profil = {
   id: string;
   username: string;

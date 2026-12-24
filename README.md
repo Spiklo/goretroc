@@ -18,6 +18,15 @@
   connexion, déconnexion, suppression du compte dans l'app.
 - Un membre Échangeo qui se connecte à GORETROC accepte les CGU GORETROC avant d'entrer.
 - Pages CGU et confidentialité dans l'app (`src/data/legal.ts`).
+- Nouvel accord : un membre qui a accepté une ancienne version voit « Nos conditions ont changé » et doit accepter pour continuer.
+
+### Changer les conditions
+1. Modifier le texte dans `src/data/legal.ts` et sa date `MAJ`.
+2. Changement important : avancer `TERMS_VERSION` et réécrire `CHANGEMENTS` (le résumé montré aux membres).
+3. Lancer `npm test` : il signale un texte modifié et donne l'empreinte à recopier dans `tests/conditions.test.mjs`.
+
+La migration `007_goretroc_nouvel_accord.sql` doit être appliquée à la base **avant** de publier cet écran.
+Essai annulé dans `supabase/essais/`, retour en arrière dans `supabase/retour-arriere/`.
 
 ## Étape 3 (faite) : annonces
 - Accueil branché sur la base : recherche (sans accents), filtres Échange / Don / Service et 9 catégories, actualisation en tirant vers le bas.

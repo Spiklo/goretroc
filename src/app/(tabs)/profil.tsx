@@ -12,6 +12,7 @@ import { Ecran, EnTete, Prochainement } from '@/components/Ecran';
 import { GlassButton, GlassCard, GradientButton } from '@/components/Glass';
 import { messageErreur } from '@/lib/supabase';
 import { useSession } from '@/state/session';
+import { useSuppressionCompte } from '@/state/suppressionCompte';
 import { useBlocages } from '@/state/blocages';
 import { donStripePossible, ouvrirDon } from '@/lib/dons';
 import { colors, space, type } from '@/theme';
@@ -25,8 +26,8 @@ const LIGNES: Ligne[] = [
 ];
 
 export default function Profil() {
-  const { chargement, session, profil, doitRejoindre, estAdmin, deconnecter, supprimerCompte } = useSession();
-  const [suppression, setSuppression] = useState(false);
+  const { chargement, session, profil, doitRejoindre, estAdmin, deconnecter } = useSession();
+  const { suppression, demanderSuppression } = useSuppressionCompte();
   const { bloques, toutDebloquer } = useBlocages();
   const [miennes, setMiennes] = useState<Annonce[]>([]);
 
@@ -34,25 +35,6 @@ export default function Profil() {
     if (profil?.id) mesAnnonces(profil.id).then(setMiennes).catch(() => {});
     else setMiennes([]);
   }, [profil?.id]));
-
-  function demanderSuppression() {
-    alerte(
-      'Supprimer mon compte',
-      'Tes annonces, photos, favoris et messages GORETROC seront effacés définitivement. Cette action ne peut pas être annulée.',
-      [
-        { text: 'Annuler', style: 'cancel' },
-        {
-          text: 'Supprimer', style: 'destructive',
-          onPress: async () => {
-            setSuppression(true);
-            try { await supprimerCompte(); alerte('Compte supprimé', 'Ton compte GORETROC a été supprimé.'); }
-            catch (e) { alerte('Suppression impossible', messageErreur(e)); }
-            finally { setSuppression(false); }
-          },
-        },
-      ],
-    );
-  }
 
   const don = donStripePossible ? (
     <GlassCard strong style={{ marginTop: space.xl }}>

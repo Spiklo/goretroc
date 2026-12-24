@@ -1,7 +1,9 @@
 import { lireParrain } from '@/lib/parrainage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { PHOTO_BUCKET, Profil, supabase, TERMS_VERSION } from '@/lib/supabase';
+import { TERMS_VERSION } from '@/data/legal';
+import { conditionsAJour } from '@/lib/conditions';
+import { PHOTO_BUCKET, Profil, supabase } from '@/lib/supabase';
 
 type Inscription = {
   email: string;
@@ -16,10 +18,13 @@ type SessionCtx = {
   profil: Profil | null;
   /** connecté mais pas encore membre GORETROC (ex. compte venant d'Échangeo) */
   doitRejoindre: boolean;
+  /** membre dont le dernier accord porte sur une ancienne version des conditions */
+  doitAccepter: boolean;
   estAdmin: boolean;
   inscrire: (d: Inscription) => Promise<{ confirmationEmail: boolean }>;
   connecter: (email: string, motDePasse: string) => Promise<void>;
   rejoindre: (pseudo: string, typeCompte: 'particulier' | 'professionnel') => Promise<void>;
+  accepterConditions: () => Promise<void>;
   deconnecter: () => Promise<void>;
   supprimerCompte: () => Promise<void>;
   rechargerProfil: () => Promise<void>;
@@ -87,6 +92,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setProfil(data as Profil);
   }, []);
 
+  const accepterConditions = useCallback(async () => {
+    if (!profil) throw new Error('Non connecté');
+    // gt_join ne change que l'accord d'un membre existant : son pseudo et son type de compte restent les mêmes
+    const { data, error } = await supabase.rpc('gt_join', {
+      p_username: profil.username, p_terms_version: TERMS_VERSION, p_account_type: profil.account_type, p_parrain: null,
+    });
+    if (error) throw error;
+    const nouveau = data as Profil;
+    // on ne laisse passer que si la base a vraiment enregistré le nouvel accord
+    if (!conditionsAJour(nouveau.terms_version, TERMS_VERSION)) {
+      throw new Error("Ton accord n'a pas pu être enregistré. Réessaie dans quelques minutes.");
+    }
+    setProfil(nouveau);
+  }, [profil]);
+
   const deconnecter = useCallback(async () => {
     await supabase.auth.signOut();
     setProfil(null);
@@ -117,10 +137,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       chargement, session, profil,
       doitRejoindre: !!session && !profil && !chargement,
+      doitAccepter: !!session && !!profil && !conditionsAJour(profil.terms_version, TERMS_VERSION),
       estAdmin,
-      inscrire, connecter, rejoindre, deconnecter, supprimerCompte, rechargerProfil,
+      inscrire, connecter, rejoindre, accepterConditions, deconnecter, supprimerCompte, rechargerProfil,
     }),
-    [chargement, session, profil, estAdmin, inscrire, connecter, rejoindre, deconnecter, supprimerCompte, rechargerProfil],
+    [chargement, session, profil, estAdmin, inscrire, connecter, rejoindre, accepterConditions, deconnecter, supprimerCompte, rechargerProfil],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
