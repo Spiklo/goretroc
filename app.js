@@ -105,7 +105,7 @@ function authModal(message="Accédez à votre espace GORETROC."){
  <label class="form-label" for="authPassword">Mot de passe *</label><input class="field" id="authPassword" type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="8 caractères minimum">
  <p id="authError" class="detail-meta" role="alert" aria-live="polite"></p>
  <div class="form-actions"><button class="secondary-btn" type="button" id="loginMode">Se connecter</button><button class="primary-btn" type="submit" id="registerMode">Créer mon compte</button></div></form>
- <p class="detail-meta">En créant un compte, vous acceptez que votre adresse e-mail soit utilisée pour l’authentification.</p></div>`);
+ <p class="detail-meta">En créant un compte, vous acceptez que votre adresse e-mail soit utilisée pour l’authentification. <a href="/goretroc/test/confidentialite" target="_blank" rel="noopener">Lire la politique de confidentialité</a></p></div>`);
  let mode="register";
  const form=document.getElementById("authForm");
  const nameWrap=document.getElementById("authNameWrap");
